@@ -1,0 +1,381 @@
+/* 6 HazerFazer Interactive Question Engines for Team vs Team */
+
+function traceLaser(size, entry, mirrors) {
+  let [side, idx] = entry;
+  let r = side === "top" ? 0 : side === "bottom" ? size - 1 : idx;
+  let c = side === "left" ? 0 : side === "right" ? size - 1 : idx;
+  let dr = side === "top" ? 1 : side === "bottom" ? -1 : 0;
+  let dc = side === "left" ? 1 : side === "right" ? -1 : 0;
+  const path = [];
+  for (let steps = 0; steps < 40; steps++) {
+    if (r < 0) return { port: `top-${c}`, path };
+    if (r >= size) return { port: `bottom-${c}`, path };
+    if (c < 0) return { port: `left-${r}`, path };
+    if (c >= size) return { port: `right-${r}`, path };
+    path.push(`${r},${c}`);
+    const m = mirrors[`${r},${c}`];
+    if (m === "/") { [dr, dc] = [-dc, -dr]; }
+    else if (m === "\\") { [dr, dc] = [dc, dr]; }
+    r += dr;
+    c += dc;
+  }
+  return { port: `right-${idx}`, path };
+}
+
+function traceDuck(size, start, dirs) {
+  let [r, c] = start;
+  const deltas = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+  for (const d of dirs) {
+    const [dr, dc] = deltas[d];
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < size && nc >= 0 && nc < size) { r = nr; c = nc; }
+  }
+  return `${r},${c}`;
+}
+
+function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
+  const n0 = oyin.jamoalar[0].nom;
+  const n1 = oyin.jamoalar[1].nom;
+
+  /* 1. CLOSEST WINS */
+  if (q.type === "closest") {
+    const guesses = [null, null];
+    let turn = beruvchi;
+    let buf = "";
+    const draw = () => {
+      const bothDone = guesses[0] !== null && guesses[1] !== null;
+      if (bothDone) {
+        const d0 = Math.abs(guesses[0] - q.exact);
+        const d1 = Math.abs(guesses[1] - q.exact);
+        const win = d0 === d1 ? beruvchi : d0 < d1 ? 0 : 1;
+        container.innerHTML = `
+          <h3 class="hf-q-text">${h(q.q)}</h3>
+          <div class="hf-q-answer"><small>Aniq javob</small>${q.exact.toLocaleString("ru-RU")} ${h(q.unit || "")}</div>
+          <div class="hf-iq-grid">
+            <div class="hf-iq-box a"><b>${h(n0)}</b><div class="mono" style="font-size:24px">${guesses[0].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${d0.toLocaleString("ru-RU")}</small></div>
+            <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:24px">${guesses[1].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${d1.toLocaleString("ru-RU")}</small></div>
+          </div>
+          <p style="font-weight:900;margin:6px 0">🏆 Eng yaqin: ${h(oyin.jamoalar[win].nom)}</p>
+          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>
+        `;
+        container.querySelector("#iq-apply").addEventListener("click", () => onDecide(win));
+        return;
+      }
+
+      container.innerHTML = `
+        <h3 class="hf-q-text">${h(q.q)}</h3>
+        <div class="hf-iq-box ${turn === 0 ? "a" : "b"}" style="width:100%;max-width:360px">
+          <b>${h(oyin.jamoalar[turn].nom)} navbati</b>
+          <div class="hf-calc-disp">${buf || "0"}</div>
+          <div class="hf-calc-keys" style="grid-template-columns:repeat(3,1fr)">
+            ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"].map((k) => `<button type="button" data-num="${k}" class="${k === "OK" ? "eq" : ""}">${k}</button>`).join("")}
+          </div>
+        </div>
+      `;
+      container.querySelectorAll("[data-num]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const k = b.dataset.num;
+          if (k === "⌫") { buf = buf.slice(0, -1); draw(); }
+          else if (k === "OK") {
+            if (!buf) { alertYoz("Son kiriting"); return; }
+            guesses[turn] = Number(buf);
+            buf = "";
+            turn = 1 - turn;
+            ovoz(640, 0.08);
+            draw();
+          } else if (buf.length < 9) {
+            buf += k;
+            draw();
+          }
+        });
+      });
+    };
+    draw();
+    return;
+  }
+
+  /* 2. BLIND STOPWATCH */
+  if (q.type === "stopwatch") {
+    const stops = [null, null];
+    let turn = beruvchi;
+    let running = false;
+    let startAt = 0;
+    let raf = 0;
+
+    const draw = () => {
+      cancelAnimationFrame(raf);
+      if (stops[0] !== null && stops[1] !== null) {
+        const d0 = Math.abs(stops[0] - q.target);
+        const d1 = Math.abs(stops[1] - q.target);
+        const in0 = d0 <= q.band;
+        const in1 = d1 <= q.band;
+        let win = -1;
+        if (in0 && in1) win = d0 <= d1 ? 0 : 1;
+        else if (in0) win = 0;
+        else if (in1) win = 1;
+        container.innerHTML = `
+          <div class="muted" style="font-weight:800">Nishon: <span class="mono">${q.target.toFixed(2)}s</span> (±${q.band}s)</div>
+          <div class="hf-iq-grid">
+            <div class="hf-iq-box a"><b>${h(n0)}</b><div class="mono" style="font-size:28px">${stops[0].toFixed(2)}s</div><small class="muted">Farq: ${d0.toFixed(2)}s ${in0 ? "✓" : "✗"}</small></div>
+            <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:28px">${stops[1].toFixed(2)}s</div><small class="muted">Farq: ${d1.toFixed(2)}s ${in1 ? "✓" : "✗"}</small></div>
+          </div>
+          <p style="font-weight:900">${win >= 0 ? `🏆 Gʻolib: ${h(oyin.jamoalar[win].nom)}` : "Hech kim oraliqqa tushmadi"}</p>
+          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>
+        `;
+        container.querySelector("#iq-apply").addEventListener("click", () => onDecide(win));
+        return;
+      }
+
+      container.innerHTML = `
+        <h3 class="hf-q-text">Sekundomerni <span class="mono" style="color:var(--color-yellow)">${q.target.toFixed(2)}</span> soniyada toʻxtating!</h3>
+        <div class="muted" style="font-size:13px">${q.hideAt === 0 ? "Raqamlar boshidan yashirin!" : `Raqamlar ${q.hideAt} soniyadan keyin yoʻqoladi`} · Yoʻl qoʻyiladigan farq ±${q.band}s</div>
+        <div class="hf-iq-box ${turn === 0 ? "a" : "b"}" style="width:100%;max-width:340px">
+          <b>${h(oyin.jamoalar[turn].nom)} navbati</b>
+          <div id="sw-disp" class="mono" style="font-size:48px;font-weight:700;margin:8px 0">0.00</div>
+          <button type="button" class="hf-btn ${running ? "hf-btn-danger" : "hf-btn-primary"}" id="sw-btn">${running ? "TOʻXTAT! ⏹" : "Boshlash ▶"}</button>
+        </div>
+      `;
+      const disp = container.querySelector("#sw-disp");
+      const loop = () => {
+        if (!running || !document.body.contains(disp)) return;
+        const sec = (performance.now() - startAt) / 1000;
+        if (sec >= q.hideAt) {
+          disp.textContent = q.distractor ? `${(Math.sin(sec * 7) * 5 + 8).toFixed(2)}?` : "••.••";
+          disp.style.opacity = q.distractor ? "0.4" : "0.7";
+        } else {
+          disp.textContent = sec.toFixed(2);
+        }
+        raf = requestAnimationFrame(loop);
+      };
+      container.querySelector("#sw-btn").addEventListener("click", () => {
+        if (!running) {
+          running = true;
+          startAt = performance.now();
+          ovoz(740, 0.08);
+          draw();
+          raf = requestAnimationFrame(loop);
+        } else {
+          running = false;
+          cancelAnimationFrame(raf);
+          stops[turn] = (performance.now() - startAt) / 1000;
+          ovoz(520, 0.12);
+          turn = 1 - turn;
+          draw();
+        }
+      });
+      if (running) raf = requestAnimationFrame(loop);
+    };
+    draw();
+    tozalashniBelgila(() => cancelAnimationFrame(raf));
+    return;
+  }
+
+  /* 3. ORDERING */
+  if (q.type === "ordering") {
+    let list = aralash(q.items);
+    let checked = false;
+    const draw = () => {
+      const ok = list.every((it, i) => it === q.items[i]);
+      container.innerHTML = `
+        <h3 class="hf-q-text">${h(q.q)}</h3>
+        <div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px">
+          ${list.map((it, i) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--color-surface);border:1.5px solid ${checked ? (it === q.items[i] ? "var(--color-green)" : "var(--color-rose)") : "var(--border-default)"}">
+              <span style="font-weight:800">${i + 1}. ${h(it)}</span>
+              ${checked ? "" : `
+                <div style="display:flex;gap:4px">
+                  <button type="button" class="hf-adj-btn" data-mv="${i}:-1" ${i === 0 ? "disabled" : ""}>↑</button>
+                  <button type="button" class="hf-adj-btn" data-mv="${i}:1" ${i === list.length - 1 ? "disabled" : ""}>↓</button>
+                </div>`}
+            </div>`).join("")}
+        </div>
+        ${checked
+          ? `<div class="hf-q-answer"><small>${ok ? "Toʻgʻri tartib!" : "Toʻgʻri javob:"}</small>${q.items.join(" → ")}</div>
+             <div class="hf-award-row">
+               <button type="button" class="hf-award-btn a" data-win="0">${h(n0)} topdi</button>
+               <button type="button" class="hf-award-btn" data-win="-1">Hech kim</button>
+               <button type="button" class="hf-award-btn b" data-win="1">${h(n1)} topdi</button>
+             </div>`
+          : `<button type="button" class="hf-btn hf-btn-primary" id="ord-check">Tekshirish ✓</button>`}
+      `;
+      container.querySelectorAll("[data-mv]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const [i, d] = b.dataset.mv.split(":").map(Number);
+          const next = [...list];
+          [next[i], next[i + d]] = [next[i + d], next[i]];
+          list = next;
+          draw();
+        });
+      });
+      container.querySelector("#ord-check")?.addEventListener("click", () => {
+        checked = true;
+        ovoz(ok ? 880 : 280, 0.2);
+        draw();
+      });
+      container.querySelectorAll("[data-win]").forEach((b) => {
+        b.addEventListener("click", () => onDecide(Number(b.dataset.win)));
+      });
+    };
+    draw();
+    return;
+  }
+
+  /* 4. LASER MAZE */
+  if (q.type === "laser") {
+    const sol = traceLaser(q.size, q.entry, q.mirrors);
+    let phase = "ready"; // ready | flash | guess | done
+    const picks = [null, null];
+    let turn = beruvchi;
+
+    const draw = () => {
+      const showMirrors = phase === "flash" || phase === "done";
+      const ports = [];
+      for (let c = 0; c < q.size; c++) ports.push({ id: `top-${c}`, lbl: `T${c + 1}` });
+      for (let r = 0; r < q.size; r++) ports.push({ id: `right-${r}`, lbl: `Oʻ${r + 1}` });
+      for (let c = 0; c < q.size; c++) ports.push({ id: `bottom-${c}`, lbl: `P${c + 1}` });
+      for (let r = 0; r < q.size; r++) ports.push({ id: `left-${r}`, lbl: `Ch${r + 1}` });
+
+      const entryPort = `${q.entry[0]}-${q.entry[1]}`;
+      const cellsHtml = [];
+      for (let r = 0; r < q.size; r++) {
+        for (let c = 0; c < q.size; c++) {
+          const m = q.mirrors[`${r},${c}`] || "";
+          const onPath = phase === "done" && sol.path.includes(`${r},${c}`);
+          cellsHtml.push(`<div class="hf-cell-sq" style="${onPath ? "background:rgb(255 45 85 / 0.2);border-color:var(--color-rose)" : ""}">${showMirrors ? m : ""}</div>`);
+        }
+      }
+
+      let actionHtml = "";
+      if (phase === "ready") {
+        actionHtml = `<button type="button" class="hf-btn hf-btn-primary" id="lz-flash">Oynalarni koʻrsatish (${q.flashSec}s) ▶</button>`;
+      } else if (phase === "flash") {
+        actionHtml = `<div style="font-weight:900;color:var(--color-yellow)">DIQQAT! Oynalarni eslab qoling...</div>`;
+      } else if (phase === "guess") {
+        actionHtml = `
+          <div style="font-weight:900">${h(oyin.jamoalar[turn].nom)}: lazer qaysi portdan chiqadi? (Kirish: ${entryPort})</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:440px">
+            ${ports.filter((p) => p.id !== entryPort).map((p) => `<button type="button" class="hf-pill-btn" data-port="${p.id}">${p.lbl}</button>`).join("")}
+          </div>`;
+      } else {
+        const w0 = picks[0] === sol.port;
+        const w1 = picks[1] === sol.port;
+        const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
+        actionHtml = `
+          <div class="hf-q-answer"><small>Chiqish porti</small>${sol.port}</div>
+          <div class="muted">${h(n0)}: ${picks[0]} ${w0 ? "✓" : "✗"} · ${h(n1)}: ${picks[1]} ${w1 ? "✓" : "✗"}</div>
+          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>`;
+        setTimeout(() => {
+          container.querySelector("#iq-apply")?.addEventListener("click", () => onDecide(win));
+        }, 0);
+      }
+
+      container.innerHTML = `
+        <h3 class="hf-q-text">🔦 Lazer qaysi portdan chiqadi?</h3>
+        <div class="muted" style="font-size:13px">Kirish porti: <b class="mono">${entryPort}</b></div>
+        <div class="hf-laser-grid" style="grid-template-columns:repeat(${q.size},48px)">${cellsHtml.join("")}</div>
+        ${actionHtml}
+      `;
+
+      container.querySelector("#lz-flash")?.addEventListener("click", () => {
+        phase = "flash";
+        draw();
+        setTimeout(() => { phase = "guess"; draw(); }, q.flashSec * 1000);
+      });
+      container.querySelectorAll("[data-port]").forEach((b) => {
+        b.addEventListener("click", () => {
+          picks[turn] = b.dataset.port;
+          ovoz(640, 0.07);
+          if (picks[0] && picks[1]) phase = "done";
+          else turn = 1 - turn;
+          draw();
+        });
+      });
+    };
+    draw();
+    return;
+  }
+
+  /* 5. DUCK PATH */
+  if (q.type === "duck") {
+    const targetCell = traceDuck(q.size, q.start, q.dirs);
+    const arrows = { up: "⬆️", down: "⬇️", left: "⬅️", right: "➡️" };
+    let phase = "ready";
+    const picks = [null, null];
+    let turn = beruvchi;
+
+    const draw = () => {
+      const cells = [];
+      for (let r = 0; r < q.size; r++) {
+        for (let c = 0; c < q.size; c++) {
+          const key = `${r},${c}`;
+          const isStart = q.start[0] === r && q.start[1] === c;
+          const isWin = phase === "done" && key === targetCell;
+          cells.push(`<button type="button" class="hf-cell-sq ${phase === "guess" ? "pick" : ""} ${isWin ? "win" : ""}" data-cell="${key}" ${phase !== "guess" ? "disabled" : ""}>${isStart ? "🦆" : isWin ? "🏁" : ""}</button>`);
+        }
+      }
+      let ctrl = "";
+      if (phase === "ready") {
+        ctrl = `<button type="button" class="hf-btn hf-btn-primary" id="dk-go">Yoʻnalishlarni koʻrsatish (${q.flashSec}s) ▶</button>`;
+      } else if (phase === "flash") {
+        ctrl = `<div style="font-size:28px;letter-spacing:6px">${q.dirs.map((d) => arrows[d]).join(" ")}</div>`;
+      } else if (phase === "guess") {
+        ctrl = `<div style="font-weight:900">${h(oyin.jamoalar[turn].nom)}: oʻrdak qaysi katakda toʻxtadi?</div>`;
+      } else {
+        const w0 = picks[0] === targetCell;
+        const w1 = picks[1] === targetCell;
+        const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
+        ctrl = `<div class="muted">${h(n0)}: ${w0 ? "Toʻgʻri ✓" : "Xato ✗"} · ${h(n1)}: ${w1 ? "Toʻgʻri ✓" : "Xato ✗"}</div>
+                <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>`;
+      }
+      container.innerHTML = `
+        <h3 class="hf-q-text">🦆 Oʻrdak qayerga boradi?</h3>
+        <div class="hf-duck-grid" style="grid-template-columns:repeat(${q.size},48px)">${cells.join("")}</div>
+        ${ctrl}
+      `;
+      container.querySelector("#dk-go")?.addEventListener("click", () => {
+        phase = "flash";
+        draw();
+        setTimeout(() => { phase = "guess"; draw(); }, q.flashSec * 1000);
+      });
+      container.querySelectorAll("[data-cell]").forEach((b) => {
+        b.addEventListener("click", () => {
+          picks[turn] = b.dataset.cell;
+          ovoz(680, 0.08);
+          if (picks[0] && picks[1]) phase = "done";
+          else turn = 1 - turn;
+          draw();
+        });
+      });
+      container.querySelector("#iq-apply")?.addEventListener("click", () => {
+        const w0 = picks[0] === targetCell;
+        const w1 = picks[1] === targetCell;
+        const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
+        onDecide(win);
+      });
+    };
+    draw();
+    return;
+  }
+
+  /* 6. ACTING & DRAWING */
+  if (q.type === "acting") {
+    let revealed = false;
+    const draw = () => {
+      container.innerHTML = `
+        <h3 class="hf-q-text">${q.mode === "draw" ? "🎨 Chizib tushuntiring" : "🎭 Imo-ishora bilan koʻrsating"}</h3>
+        <p class="muted" style="margin:0">${h(q.hint)}</p>
+        <div class="hf-iq-box" style="width:100%;max-width:380px">
+          ${revealed
+            ? `<div style="font-size:28px;font-weight:900;color:var(--color-yellow)">${h(q.word)}</div>
+               <button type="button" class="hf-btn hf-btn-ghost hf-btn-sm" id="act-hide">Soʻzni yashirish</button>`
+            : `<p class="muted" style="margin:4px 0">Faqat tushuntiruvchi oʻyinchi koʻrsin!</p>
+               <button type="button" class="hf-btn hf-btn-primary" id="act-show">👁 Maxfiy soʻzni koʻrish</button>`}
+        </div>
+        ${q.mode === "draw" ? `<p class="muted" style="font-size:12px;margin:0">Pastdagi "🎨 Doska" tugmasidan foydalanib chizishingiz mumkin.</p>` : ""}
+      `;
+      container.querySelector("#act-show")?.addEventListener("click", () => { revealed = true; draw(); });
+      container.querySelector("#act-hide")?.addEventListener("click", () => { revealed = false; draw(); });
+    };
+    draw();
+  }
+}
