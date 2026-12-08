@@ -102,7 +102,7 @@ function jamoaDoska() {
           <div class="hf-team-bar-pus">${pus}</div>
         </div>
         <div class="hf-team-score-col">
-          <div class="hf-team-score">${j.ochko.toLocaleString("ru-RU")}</div>
+          <div class="hf-team-score" role="button" tabindex="0" data-score-log="${idx}" title="Ochko tafsilotini koʻrish" style="cursor:pointer">${j.ochko.toLocaleString("ru-RU")}</div>
           <div class="hf-adj-col">
             <button type="button" class="hf-adj-btn" data-adj="${idx}:50">+50</button>
             <button type="button" class="hf-adj-btn" data-adj="${idx}:-50">−50</button>
@@ -186,6 +186,57 @@ function jamoaDoska() {
       saqla(JAMOA_KALIT, { ...o, jamoalar, tuzatishlar });
       ovoz(delta > 0 ? 700 : 340, 0.06);
       jamoaDoska();
+    });
+  });
+
+  ilova.querySelectorAll("[data-score-log]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const idx = Number(el.dataset.scoreLog);
+      const o = jamoaOyinOl();
+      if (!o) return;
+      const team = o.jamoalar[idx];
+      const rows = [];
+      Object.entries(o.ochilgan || {}).forEach(([kStr, kim]) => {
+        const kalit = Number(kStr);
+        const ui = Math.floor(kalit / 6);
+        const qi = kalit % 6;
+        const u = o.ustunlar?.[ui];
+        const narx = NARXLAR[qi] || 200;
+        const log = o.tileLog?.[kalit];
+        let dv = 0;
+        let tag = "";
+        if (log) {
+          dv = log.delta?.[idx] || 0;
+          tag = log.tag || "";
+        } else {
+          const surp = o.yashirin?.[kalit];
+          if (kim === idx) {
+            dv = surp === "xazina" ? narx * 2 : narx;
+            if (surp === "xazina") tag = "💰";
+          }
+        }
+        if (dv !== 0) {
+          rows.push(`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border-subtle)"><span>${h(u?.nom || "Savol")} (${narx}) ${tag}</span><b class="mono" style="color:${dv > 0 ? "var(--color-green)" : "var(--color-rose)"}">${dv > 0 ? "+" : ""}${dv}</b></div>`);
+        }
+      });
+      const tuz = o.tuzatishlar?.[idx] || 0;
+      if (tuz !== 0) {
+        rows.push(`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border-subtle)"><span>Qoʻlda ±50 tuzatishlar</span><b class="mono">${tuz > 0 ? "+" : ""}${tuz}</b></div>`);
+      }
+      const sc = modalOch(`
+        <h3 style="margin:0 0 10px;font-size:20px;font-weight:900">${h(team.nom)} — Ochko tafsiloti</h3>
+        <div style="max-height:52vh;overflow:auto;font-size:14px">
+          ${rows.length ? rows.join("") : `<p class="muted">Hali ochko yozilmagan.</p>`}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:2px solid var(--border-default)">
+          <b>Jami</b>
+          <b class="mono" style="font-size:22px">${team.ochko.toLocaleString("ru-RU")}</b>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px">
+          <button type="button" class="hf-btn hf-btn-primary hf-btn-sm" id="sl-close">Yopish</button>
+        </div>
+      `);
+      sc.querySelector("#sl-close").addEventListener("click", modalYop);
     });
   });
   document.getElementById("hf-swap-turn")?.addEventListener("click", () => {
@@ -290,7 +341,7 @@ function savolModalChiz() {
   const jamiVaqt = oyin.vaqt;
 
   const banner = s.yashirin === "xazina"
-    ? `<div class="hf-surprise-banner xazina">💰 Xazina! Javob beruvchi toʻgʻri topsa, ochko ikki baravar (+${s.narx * 2})</div>`
+    ? `<div class="hf-surprise-banner xazina">💰 Xazina! Kim toʻgʻri topsa, ochko ikki baravar (+${s.narx * 2})</div>`
     : s.yashirin === "bomba"
       ? `<div class="hf-surprise-banner bomba">💣 Bomba! Topolmasangiz, ${s.narx} ochko ayriladi</div>`
       : "";
@@ -412,9 +463,14 @@ function savolModalChiz() {
   `, { wide: true, lockClose: true });
 
   if (isInteractive) {
-    renderInteractiveQuestion(scrim.querySelector("#hf-iq-mount"), s.savol, oyin, beruvchi, (winIdx) => {
-      natijaniYoz(winIdx);
-    });
+    renderInteractiveQuestion(
+      scrim.querySelector("#hf-iq-mount"),
+      s.savol,
+      oyin,
+      beruvchi,
+      (winIdx) => natijaniYoz(winIdx),
+      (winIdx) => ochkoHisobla(s, beruvchi, winIdx)
+    );
   }
 
   // Power-ups
@@ -520,10 +576,10 @@ function savolModalChiz() {
     }, 200);
     tozalashniBelgila(() => clearInterval(iv));
 
-    scrim.querySelector("#hf-t-pause")?.addEventListener("click", () => {
+    scrim.querySelector("#hf-t-pause")?.addEventListener("click", (e) => {
       if (s.pauza) { s.pauza = false; s.tugash = Date.now() + s.qolganMs; }
       else { s.pauza = true; s.qolganMs = Math.max(0, s.tugash - Date.now()); }
-      savolModalChiz();
+      e.currentTarget.textContent = s.pauza ? "▶ Davom" : "⏸ Pauza";
     });
     scrim.querySelector("#hf-t-plus")?.addEventListener("click", () => {
       if (s.pauza) s.qolganMs += 10000;
@@ -550,17 +606,18 @@ function savolModalChiz() {
 function ochkoHisobla(s, beruvchi, kimTopdi) {
   const delta = [0, 0];
   const base = s.narx;
+  const xazinaMult = s.yashirin === "xazina" ? 2 : 1;
   const ownerAnswering = beruvchi === s.navbat;
   const ikki = s.yoqilgan.ikki && ownerAnswering;
   const hujum = s.yoqilgan.hujum && ownerAnswering;
-  const full = base * (ikki ? 2 : 1) * (s.yashirin === "xazina" ? 2 : 1);
+  const full = base * (ikki ? 2 : 1) * xazinaMult;
 
   if (kimTopdi === beruvchi) {
     delta[beruvchi] += full;
     if (hujum) delta[1 - beruvchi] -= full;
     return delta;
   }
-  if (kimTopdi === 1 - beruvchi) delta[kimTopdi] += base;
+  if (kimTopdi === 1 - beruvchi) delta[kimTopdi] += base * xazinaMult;
   if (s.yoqilgan.tuzoq || s.yashirin === "bomba") delta[beruvchi] -= base;
   return delta;
 }

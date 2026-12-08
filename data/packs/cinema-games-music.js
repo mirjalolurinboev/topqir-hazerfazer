@@ -8,7 +8,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
   const kino = [
     // d=1 (26)
     ["Mashhur «Shoushenkdan qochish» filmida bosh qahramon Endi Dyufren qamoqqa tushishidan oldin kim boʻlib ishlagan?", "Bankir", ["Advokat", "Shifokor", "Muxbir"], 1],
-    ["«Boshlanish» (Inception) filmida tushlar dunyosida totem sifatida nima aylantiriladi?", "Pirpirak (volchok)", ["Tanga", "Shaxmat donasi", "Soat"], 1],
+    ["«Muqaddima» (Inception) filmida bosh qahramon Dom Kobb tush bilan haqiqatni ajratish uchun stol ustida nimani aylantiradi?", "Pirpirak (yula / volchok)", ["Tanga", "Shaxmat donasi", "Soat"], 1],
     ["«Kalmar oʻyini» (Squid Game) serialida bosh qahramon Song Ki Xunning ishtirokchi raqami necha edi?", "456", ["001", "218", "067"], 1],
     ["«Taxtlar oʻyini» serialidagi Starklar xonadonining mashhur shiori nima?", "«Qish kelmoqda»", ["«Olov va qon»", "«Biz ekmaymiz»", "«Qarzimizni doim toʻlaymiz»"], 1],
     ["«Yura davri parki» (Jurassic Park) filmini qaysi mashhur rejissyor suratga olgan?", "Stiven Spilberg", ["Jeyms Kemeron", "Jorj Lukas", "Kristofer Nolan"], 1],

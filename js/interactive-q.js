@@ -33,18 +33,79 @@ function traceDuck(size, start, dirs) {
   return `${r},${c}`;
 }
 
-function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
+function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previewDelta = null) {
   const n0 = oyin.jamoalar[0].nom;
   const n1 = oyin.jamoalar[1].nom;
+  const applyBtnLabel = (winIdx) => {
+    if (winIdx < 0) {
+      if (typeof previewDelta === "function") {
+        const d = previewDelta(-1);
+        const loss = d.find((x) => x < 0);
+        if (loss) return `Ochkoni yozish (${loss}) →`;
+      }
+      return "Ochkoni yozish (0) →";
+    }
+    if (typeof previewDelta === "function") {
+      const d = previewDelta(winIdx);
+      const pts = d[winIdx];
+      return `Ochkoni yozish (${oyin.jamoalar[winIdx].nom} ${pts > 0 ? "+" : ""}${pts}) →`;
+    }
+    return "Ochkoni yozish →";
+  };
+  const lockCloseBtn = () => {
+    const closeBtn = document.getElementById("hf-q-close");
+    if (closeBtn) closeBtn.style.display = "none";
+  };
 
   /* 1. CLOSEST WINS */
   if (q.type === "closest") {
     const guesses = [null, null];
     let turn = beruvchi;
     let buf = "";
+    const handleKey = (k) => {
+      if (k === "⌫") {
+        buf = buf.slice(0, -1);
+        draw();
+      } else if (k === "−") {
+        buf = buf.startsWith("-") ? buf.slice(1) : "-" + buf;
+        draw();
+      } else if (k === ".") {
+        if (!buf.includes(".")) {
+          buf = buf === "" || buf === "-" ? buf + "0." : buf + ".";
+          draw();
+        }
+      } else if (k === "OK") {
+        const num = Number(buf);
+        if (!buf || buf === "-" || buf === "." || buf === "-0." || !Number.isFinite(num)) {
+          alertYoz("Son kiriting");
+          return;
+        }
+        guesses[turn] = num;
+        buf = "";
+        turn = 1 - turn;
+        ovoz(640, 0.08);
+        draw();
+      } else if (buf.length < 11 && /^\d$/.test(k)) {
+        buf += k;
+        draw();
+      }
+    };
+    const onKb = (e) => {
+      if (!document.body.contains(container) || (guesses[0] !== null && guesses[1] !== null)) return;
+      if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleKey(e.key); }
+      else if (e.key === "-") { e.preventDefault(); handleKey("−"); }
+      else if (e.key === "." || e.key === ",") { e.preventDefault(); handleKey("."); }
+      else if (e.key === "Backspace") { e.preventDefault(); handleKey("⌫"); }
+      else if (e.key === "Enter") { e.preventDefault(); handleKey("OK"); }
+    };
+    window.addEventListener("keydown", onKb);
+    if (typeof tozalashniBelgila === "function") tozalashniBelgila(() => window.removeEventListener("keydown", onKb));
+
     const draw = () => {
       const bothDone = guesses[0] !== null && guesses[1] !== null;
       if (bothDone) {
+        lockCloseBtn();
         const d0 = Math.abs(guesses[0] - q.exact);
         const d1 = Math.abs(guesses[1] - q.exact);
         const win = d0 === d1 ? beruvchi : d0 < d1 ? 0 : 1;
@@ -52,13 +113,14 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
           <h3 class="hf-q-text">${h(q.q)}</h3>
           <div class="hf-q-answer"><small>Aniq javob</small>${q.exact.toLocaleString("ru-RU")} ${h(q.unit || "")}</div>
           <div class="hf-iq-grid">
-            <div class="hf-iq-box a"><b>${h(n0)}</b><div class="mono" style="font-size:24px">${guesses[0].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${d0.toLocaleString("ru-RU")}</small></div>
-            <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:24px">${guesses[1].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${d1.toLocaleString("ru-RU")}</small></div>
+            <div class="hf-iq-box a"><b>${h(n0)}</b><div class="mono" style="font-size:24px">${guesses[0].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${Number(d0.toFixed(4)).toLocaleString("ru-RU")}</small></div>
+            <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:24px">${guesses[1].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${Number(d1.toFixed(4)).toLocaleString("ru-RU")}</small></div>
           </div>
           <p style="font-weight:900;margin:6px 0">🏆 Eng yaqin: ${h(oyin.jamoalar[win].nom)}</p>
-          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>
+          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>
         `;
-        container.querySelector("#iq-apply").addEventListener("click", () => onDecide(win));
+        const applyBtn = container.querySelector("#iq-apply");
+        applyBtn.addEventListener("click", () => { applyBtn.disabled = true; onDecide(win); });
         return;
       }
 
@@ -66,28 +128,14 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
         <h3 class="hf-q-text">${h(q.q)}</h3>
         <div class="hf-iq-box ${turn === 0 ? "a" : "b"}" style="width:100%;max-width:360px">
           <b>${h(oyin.jamoalar[turn].nom)} navbati</b>
-          <div class="hf-calc-disp">${buf || "0"}</div>
+          <div class="hf-calc-disp">${h(buf || "0")}</div>
           <div class="hf-calc-keys" style="grid-template-columns:repeat(3,1fr)">
-            ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"].map((k) => `<button type="button" data-num="${k}" class="${k === "OK" ? "eq" : ""}">${k}</button>`).join("")}
+            ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "−", "0", ".", "⌫", "OK"].map((k) => `<button type="button" data-num="${k}" class="${k === "OK" ? "eq" : ""}" style="${k === "OK" ? "grid-column:span 2" : ""}">${k}</button>`).join("")}
           </div>
         </div>
       `;
       container.querySelectorAll("[data-num]").forEach((b) => {
-        b.addEventListener("click", () => {
-          const k = b.dataset.num;
-          if (k === "⌫") { buf = buf.slice(0, -1); draw(); }
-          else if (k === "OK") {
-            if (!buf) { alertYoz("Son kiriting"); return; }
-            guesses[turn] = Number(buf);
-            buf = "";
-            turn = 1 - turn;
-            ovoz(640, 0.08);
-            draw();
-          } else if (buf.length < 9) {
-            buf += k;
-            draw();
-          }
-        });
+        b.addEventListener("click", () => handleKey(b.dataset.num));
       });
     };
     draw();
@@ -105,6 +153,7 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
     const draw = () => {
       cancelAnimationFrame(raf);
       if (stops[0] !== null && stops[1] !== null) {
+        lockCloseBtn();
         const d0 = Math.abs(stops[0] - q.target);
         const d1 = Math.abs(stops[1] - q.target);
         const in0 = d0 <= q.band;
@@ -120,9 +169,10 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
             <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:28px">${stops[1].toFixed(2)}s</div><small class="muted">Farq: ${d1.toFixed(2)}s ${in1 ? "✓" : "✗"}</small></div>
           </div>
           <p style="font-weight:900">${win >= 0 ? `🏆 Gʻolib: ${h(oyin.jamoalar[win].nom)}` : "Hech kim oraliqqa tushmadi"}</p>
-          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>
+          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>
         `;
-        container.querySelector("#iq-apply").addEventListener("click", () => onDecide(win));
+        const applyBtn = container.querySelector("#iq-apply");
+        applyBtn.addEventListener("click", () => { applyBtn.disabled = true; onDecide(win); });
         return;
       }
 
@@ -265,15 +315,17 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
             ${ports.filter((p) => p.id !== entryPort).map((p) => `<button type="button" class="hf-pill-btn" data-port="${p.id}">${p.lbl}</button>`).join("")}
           </div>`;
       } else {
+        lockCloseBtn();
         const w0 = picks[0] === sol.port;
         const w1 = picks[1] === sol.port;
         const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
         actionHtml = `
           <div class="hf-q-answer"><small>Chiqish porti</small>${sol.port}</div>
           <div class="muted">${h(n0)}: ${picks[0]} ${w0 ? "✓" : "✗"} · ${h(n1)}: ${picks[1]} ${w1 ? "✓" : "✗"}</div>
-          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>`;
+          <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>`;
         setTimeout(() => {
-          container.querySelector("#iq-apply")?.addEventListener("click", () => onDecide(win));
+          const applyBtn = container.querySelector("#iq-apply");
+          applyBtn?.addEventListener("click", () => { applyBtn.disabled = true; onDecide(win); });
         }, 0);
       }
 
@@ -329,11 +381,12 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
       } else if (phase === "guess") {
         ctrl = `<div style="font-weight:900">${h(oyin.jamoalar[turn].nom)}: oʻrdak qaysi katakda toʻxtadi?</div>`;
       } else {
+        lockCloseBtn();
         const w0 = picks[0] === targetCell;
         const w1 = picks[1] === targetCell;
         const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
         ctrl = `<div class="muted">${h(n0)}: ${w0 ? "Toʻgʻri ✓" : "Xato ✗"} · ${h(n1)}: ${w1 ? "Toʻgʻri ✓" : "Xato ✗"}</div>
-                <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">Ochkoni yozish →</button>`;
+                <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>`;
       }
       container.innerHTML = `
         <h3 class="hf-q-text">🦆 Oʻrdak qayerga boradi?</h3>
@@ -354,7 +407,8 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
           draw();
         });
       });
-      container.querySelector("#iq-apply")?.addEventListener("click", () => {
+      container.querySelector("#iq-apply")?.addEventListener("click", (e) => {
+        e.currentTarget.disabled = true;
         const w0 = picks[0] === targetCell;
         const w1 = picks[1] === targetCell;
         const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
