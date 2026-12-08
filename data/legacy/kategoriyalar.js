@@ -311,7 +311,7 @@ const KATEGORIYALAR = [
       ["Qahva dunyoga qaysi davlatdan tarqalgan?","Efiopiyadan"],
       ["Choy dastlab qaysi davlatda ichila boshlangan?","Xitoyda"],
       ["Qamishdan tashqari shakar yana qaysi oʻsimlikdan olinadi?","Qand lavlagidan"],
-      ["Xorazmning shivit oshiga yashil rangni nima beradi?","Shivit (ukrop)"],
+      ["Xorazmning mashhur yashil lagʻmoniga oʻziga xos yashil rang va xushboʻy hidni qaysi koʻkat beradi?","Shivit (ukrop)"],
       ["Taomga sariq rang beradigan, «hind zaʼfaroni» deyiladigan ziravor qaysi?","Zarchava (kurkuma)"],
     ],
   },

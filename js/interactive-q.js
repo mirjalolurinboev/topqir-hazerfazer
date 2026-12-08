@@ -172,7 +172,15 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
 
   /* 3. ORDERING */
   if (q.type === "ordering") {
+    const maskOrderingLabel = (str) => String(str || "")
+      .replace(/\s*\([^)]*(?:\d|[IVX]+\s*a\.?)[^)]*\)/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
     let list = aralash(q.items);
+    if (list.length > 1 && list.every((it, i) => it === q.items[i])) {
+      [list[0], list[1]] = [list[1], list[0]];
+    }
     let checked = false;
     const draw = () => {
       const ok = list.every((it, i) => it === q.items[i]);
@@ -181,7 +189,7 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide) {
         <div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px">
           ${list.map((it, i) => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--color-surface);border:1.5px solid ${checked ? (it === q.items[i] ? "var(--color-green)" : "var(--color-rose)") : "var(--border-default)"}">
-              <span style="font-weight:800">${i + 1}. ${h(it)}</span>
+              <span style="font-weight:800">${i + 1}. ${h(checked ? it : maskOrderingLabel(it))}</span>
               ${checked ? "" : `
                 <div style="display:flex;gap:4px">
                   <button type="button" class="hf-adj-btn" data-mv="${i}:-1" ${i === 0 ? "disabled" : ""}>↑</button>

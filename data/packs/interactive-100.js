@@ -206,7 +206,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     { type: "ordering", q: "Geologik eralarni qadimgisidan yangisiga:", items: ["Arxey", "Paleozoy", "Mezozoy", "Kaynozoy"], d: 3 },
     { type: "ordering", q: "Atmosfera qatlamlarini Yerdan koʻtarilgan sari tartiblang:", items: ["Troposfera", "Stratosfera", "Mezosfera", "Termosfera"], d: 3 },
     { type: "ordering", q: "Oʻzbekiston hududida hukm surgan sulolalarni davriga koʻra:", items: ["Somoniylar", "Xorazmshohlar", "Temuriylar", "Mangʻitlar (Buxoro amirligi)"], d: 3 },
-    { type: "ordering", q: "Yevro-2004, 2008, 2012, 2016 chempionlarini tartiblang:", items: ["Gretsiya", "Ispaniya (2008)", "Ispaniya (2012)", "Portugaliya"], d: 3 },
+    { type: "ordering", q: "Yevro-1996, 2000, 2004, 2016 chempionlarini tartiblang:", items: ["Germaniya (1996)", "Fransiya (2000)", "Gretsiya (2004)", "Portugaliya (2016)"], d: 3 },
     { type: "ordering", q: "Kimyoviy bogʻlanish energiyasini odatda kuchsizidan kuchlisiga:", items: ["Van-der-Vaals kuchi", "Vodorod bogʻi", "Ion bogʻ", "Kovalent bogʻ"], d: 3 },
     { type: "ordering", q: "Garri Potter kitoblarini chiqqan tartibida joylang:", items: ["Azkaban mahbusi", "Olov kubogi", "Feniks ordeni", "Ajal tuhfalari"], d: 3 },
     { type: "ordering", q: "Oʻzbekistonda xizmat koʻrsatgan klublar emas — shaharlar asos solinish yoshi (qadimgisidan):", items: ["Samarqand (~2750 y.)", "Buxoro (~2500 y.)", "Toshkent (~2200 y.)", "Fargʻona (1876 y.)"], d: 3 },

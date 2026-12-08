@@ -252,7 +252,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Men «Uch mushketyor» qahramoniman, Gaskoniyadan Parijga kelgan jasur yosh yigitman. Men kimman?", "DʼArtanyan", ["Atos", "Portos", "Aramis"], 1],
     ["Men tarixdagi birinchi ayol fazogirman, 1963-yilda «Vostok-6» kemasida koinotga uchganman. Men kimman?", "Valentina Tereshkova", ["Svetlana Savitskaya", "Salli Rayd", "Peggi Uitson"], 1],
     ["Men kichkina yogʻoch qoʻgʻirchoq bolakayman, yolgʻon gapirsam burnim uzayib ketadi. Men kimman?", "Pinokkio", ["Buratino", "Piter Pen", "Kichkina shahzoda"], 1],
-    ["Men «Alpomish» dostonining bosh qahramoni, Barchinoyning sevgilisiman. Men kimman?", "Alpomish (Hakimbek)", ["Goʻroʻgʻli", "Farhod", "Ravshan"], 1],
+    ["Men oʻzbek xalq qahramonlik dostonining bosh qahramoni, Barchinoyning sevgilisi, Boysun-Qoʻngʻirot elining botiriman. Men kimman?", "Alpomish (Hakimbek)", ["Goʻroʻgʻli", "Farhod", "Ravshan"], 1],
     ["Men «Temir odam» kostyumini yasab, «Qasoskorlar»ga bosh boʻlgan xayoliy ixtirochiman. Men kimman?", "Toni Stark", ["Bryus Ueyn", "Piter Parker", "Stiv Rojers"], 1],
     ["Men «Yulduzli tunlar» va «Avlodlar dovoni» tarixiy romanlarining muallifiman. Men kimman?", "Pirimqul Qodirov", ["Odil Yoqubov", "Mirmuhsin", "Asqad Muxtor"], 1],
 
@@ -273,7 +273,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Men «Yulduzli janglar» olamidagi yashil, pakana, 900 yoshli donishmand Jedi ustoziman. Men kimman?", "Usta Yoda", ["Obivan Kenobi", "Dart Veyder", "Lyuk Skayvoker"], 2],
     ["Men 2004-yilda FIDE boʻyicha shaxmatdan jahon chempioni unvonini qoʻlga kiritgan oʻzbek grossmeysteriman. Men kimman?", "Rustam Qosimjonov", ["Nodirbek Abdusattorov", "Saidali Yoʻldoshev", "Anton Filippov"], 2],
     ["Men qadimgi makedoniyalik sarkardaman, 33 yoshgacha Fors, Misr va Hindiston chegaralarigacha saltanat qurganman. Men kimman?", "Aleksandr Makedonskiy", ["Filipp II", "Doro III", "Kir II"], 2],
-    ["Men «Don Kixot» romanida shamol tegirmonlari bilan jang qiladigan xayolparast ritsarman. Men kimman?", "Don Kixot", ["Sancho Pansa", "Gulliver", "Robinzon Kruzo"], 2],
+    ["Men Servantes romanida shamol tegirmonlari bilan jang qiladigan, Sancho Pansa hamrohidagi xayolparast ritsarman. Men kimman?", "Don Kixot", ["Sancho Pansa", "Gulliver", "Robinzon Kruzo"], 2],
     ["Men kimsasiz orolda 28 yil yashab, «Juma» ismli hamroh topgan adabiy qahramonman. Men kimman?", "Robinzon Kruzo", ["Lemuel Gulliver", "Kapitan Nemo", "Graf Monte-Kristo"], 2],
     ["Men «Linux» operatsion tizimi yadrosi va Git versiya nazorati tizimining yaratuvchisiman. Men kimman?", "Linus Torvalds", ["Richard Stollman", "Dennis Ritchi", "Gvido van Rossum"], 2],
     ["Men boksda 2016-yilgi Rio va 2024-yilgi Parij Olimpiadalarida oltin medal qoʻlga kiritgan oʻzbek bokschisiman. Men kimman?", "Hasanboy Doʻsmatov", ["Shaxram Gʻiyosov", "Fazliddin Gʻoibnazarov", "Isroil Madrimov"], 2],

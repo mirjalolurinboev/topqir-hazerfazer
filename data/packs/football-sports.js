@@ -300,7 +300,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Chempionlar ligasi guruh bosqichi (yoki liga bosqichi) tarixida bitta oʻyinda 5 ta gol urgan uch futbolchidan ikkitasi Lionel Messi va Erling Xoland boʻlsa, uchinchisi kim?", "Luis Adriano", ["Robert Levandovski", "Krishtianu Ronaldu", "Kilian Mbappe"], 2],
     ["1960-yilgi «Real Madrid» – «Ayntraxt Frankfurt» (7:3) Yevropa chempionlar kubogi finalida 4 ta gol urgan futbolchi kim?", "Ferens Pushkash", ["Alfredo Di Stefano", "Fransisko Xento", "Raymond Kopa"], 2],
     ["Yevropa Chempionlar kubogi / Chempionlar ligasini 6 marta yutgan Fransisko Xento rekordini 2024-yilda Luka Modrich, Toni Kroos va Nacho bilan birga yana qaysi «Real Madrid» futbolchisi takrorladi?", "Dani Karvaxal", ["Serxio Ramos", "Karim Benzema", "Marselo"], 2],
-    ["2021-yilda «Vilyarreal» Yevropa ligasi finalida «Manchester Yunayted»ni necha kishilik uzun penaltilar seriyasida (11:10) magʻlub etgan?", "11:10 (barcha 11 tadan, jumladan darvozabonlar ham tepgan)", ["7:6", "5:4", "9:8"], 2],
+    ["2021-yilda «Vilyarreal» Yevropa ligasi finalida «Manchester Yunayted»ni qanday hisobdagi tarixiy uzun penaltilar seriyasida magʻlub etgan?", "11:10 (barcha 11 tadan, jumladan darvozabonlar ham tepgan)", ["7:6", "5:4", "9:8"], 2],
 
     // d=3 (33)
     ["1960-yilgi Yevropa chempionlar kubogi finalida «Real Madrid» «Ayntraxt Frankfurt»ni 7:3 hisobida yutgan — bu final qaysi stadionda boʻlib oʻtgan?", "«Xempden Park» (Glazgo)", ["«Uembli» (London)", "«Park de Prens» (Parij)", "«Santyago Bernabeu»"], 3],
