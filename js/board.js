@@ -63,6 +63,7 @@ function yangiOyin(nomlar, vaqt = 60, surprises = true, pusA = null, pusB = null
     ],
     navbat: 0,
     ochilgan: {},
+    tileLog: {},
     tugadi: false,
     boshlandi: false,
     tuzatishlar: [0, 0],
@@ -116,7 +117,30 @@ function jamoaDoska() {
       const kim = oyin.ochilgan[kalit];
       if (kim !== undefined) {
         const cls = kim === 0 ? "a" : kim === 1 ? "b" : "";
-        return `<button type="button" class="hf-tile spent ${cls}" disabled>${narx}</button>`;
+        const log = oyin.tileLog?.[kalit];
+        const surp = oyin.yashirin?.[kalit];
+        let label = String(narx);
+        let tileTitle = `${narx} ochko`;
+        if (log) {
+          const dVal = kim >= 0 ? (log.delta?.[kim] ?? narx) : Math.min(log.delta?.[0] ?? 0, log.delta?.[1] ?? 0);
+          if (kim >= 0 && dVal !== narx) {
+            label = `${dVal > 0 ? "+" : ""}${dVal}${log.tag ? " " + log.tag : ""}`;
+            tileTitle = `${narx} → ${dVal > 0 ? "+" : ""}${dVal} ${log.tag || ""}`.trim();
+          } else if (kim === -1 && dVal < 0) {
+            label = `${dVal}${log.tag ? " " + log.tag : ""}`;
+            tileTitle = `${dVal} ${log.tag || ""}`.trim();
+          } else if (log.tag) {
+            label = `${narx} ${log.tag}`;
+            tileTitle = `${narx} ${log.tag}`;
+          }
+        } else if (surp === "xazina" && kim >= 0) {
+          label = `+${narx * 2} 💰`;
+          tileTitle = `Xazina (×2): +${narx * 2}`;
+        } else if (surp === "bomba" && kim === -1) {
+          label = `−${narx} 💣`;
+          tileTitle = `Bomba: −${narx}`;
+        }
+        return `<button type="button" class="hf-tile spent ${cls}" disabled title="${h(tileTitle)}">${h(label)}</button>`;
       }
       return `<button type="button" class="hf-tile" data-tile="${kalit}">${narx}</button>`;
     }).join("");
@@ -266,7 +290,7 @@ function savolModalChiz() {
   const jamiVaqt = oyin.vaqt;
 
   const banner = s.yashirin === "xazina"
-    ? `<div class="hf-surprise-banner xazina">💰 Xazina! Toʻgʻri topilsa, ochko ikki baravar</div>`
+    ? `<div class="hf-surprise-banner xazina">💰 Xazina! Javob beruvchi toʻgʻri topsa, ochko ikki baravar (+${s.narx * 2})</div>`
     : s.yashirin === "bomba"
       ? `<div class="hf-surprise-banner bomba">💣 Bomba! Topolmasangiz, ${s.narx} ochko ayriladi</div>`
       : "";
@@ -330,12 +354,22 @@ function savolModalChiz() {
     ? `<div class="hf-timer-track"><div class="hf-timer-fill" id="hf-t-fill" style="width:${(qolganMs() / 1000 / jamiVaqt) * 100}%"></div></div>`
     : "";
 
+  const fmtDelta = (d) => {
+    const parts = [];
+    if (d[0]) parts.push(`${d[0] > 0 ? "+" : ""}${d[0]}`);
+    if (d[1]) parts.push(`${d[1] > 0 ? "+" : ""}${d[1]}`);
+    return parts.length ? parts.join(" / ") : "0";
+  };
+  const dA = ochkoHisobla(s, beruvchi, 0);
+  const dN = ochkoHisobla(s, beruvchi, -1);
+  const dB = ochkoHisobla(s, beruvchi, 1);
+
   const bottomHtml = s.javobKorindi
     ? `
       <div class="hf-award-row">
-        <button type="button" class="hf-award-btn a" data-win="0"><small>${beruvchi === 0 ? "Javob beruvchi" : "Oʻgʻirlash"}</small>${h(oyin.jamoalar[0].nom)} topdi</button>
-        <button type="button" class="hf-award-btn" data-win="-1"><small>Hech kim</small>Topolmadi</button>
-        <button type="button" class="hf-award-btn b" data-win="1"><small>${beruvchi === 1 ? "Javob beruvchi" : "Oʻgʻirlash"}</small>${h(oyin.jamoalar[1].nom)} topdi</button>
+        <button type="button" class="hf-award-btn a" data-win="0"><small>${beruvchi === 0 ? "Javob beruvchi" : "Oʻgʻirlash"} · ${h(fmtDelta(dA))}</small>${h(oyin.jamoalar[0].nom)} topdi</button>
+        <button type="button" class="hf-award-btn" data-win="-1"><small>Hech kim · ${h(fmtDelta(dN))}</small>Topolmadi</button>
+        <button type="button" class="hf-award-btn b" data-win="1"><small>${beruvchi === 1 ? "Javob beruvchi" : "Oʻgʻirlash"} · ${h(fmtDelta(dB))}</small>${h(oyin.jamoalar[1].nom)} topdi</button>
       </div>`
     : `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -548,12 +582,29 @@ function natijaniYoz(kimTopdi) {
     return { ...j, ochko: j.ochko + delta[idx], kartalar };
   });
 
+  const tags = [];
+  if (s.yashirin === "xazina") tags.push("💰");
+  if (s.yashirin === "bomba") tags.push("💣");
+  if (s.yoqilgan.ikki) tags.push("×2");
+  if (s.yoqilgan.hujum) tags.push("⚔️");
+  if (s.yoqilgan.tuzoq) tags.push("🪤");
+  const tag = tags.join("");
+
+  const toastParts = [];
+  delta.forEach((dv, idx) => {
+    if (dv !== 0) toastParts.push(`${oyin.jamoalar[idx].nom} ${dv > 0 ? "+" : ""}${dv}`);
+  });
+  if (toastParts.length) {
+    alertYoz(`${toastParts.join(" · ")}${tag ? " " + tag : ""}`);
+  }
+
   ovoz(kimTopdi >= 0 ? 880 : 220, 0.22);
   saqla(JAMOA_KALIT, {
     ...oyin,
     jamoalar,
     navbat: 1 - oyin.navbat,
     ochilgan: { ...oyin.ochilgan, [s.kalit]: kimTopdi },
+    tileLog: { ...(oyin.tileLog || {}), [s.kalit]: { delta, tag } },
   });
   joriySavol = null;
   modalYop();
