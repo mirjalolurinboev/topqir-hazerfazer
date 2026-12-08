@@ -7,6 +7,14 @@ const NATIJA_KUTISH_MS = 4500;
 const SEAT_COLORS = ["#2f7bff", "#ff2d55", "#00e676", "#ffc400", "#00c2ff", "#e000d0", "#ff3d00", "#6a2bd9"];
 
 let onlaynHolat = null;
+let onlineSoatIv = null;
+
+function onlineSoatTozala() {
+  if (onlineSoatIv) {
+    clearInterval(onlineSoatIv);
+    onlineSoatIv = null;
+  }
+}
 
 function yangiKod() {
   return [...Array(KOD_UZUNLIGI)].map(() => tanla([...KOD_HARFLARI])).join("");
@@ -29,6 +37,7 @@ function seatColor(id) {
 }
 
 function onlaynChiq() {
+  onlineSoatTozala();
   if (!onlaynHolat) return;
   const eski = onlaynHolat;
   onlaynHolat = null;
@@ -383,6 +392,7 @@ function hostRoundEnd() {
   const x = onlaynHolat;
   if (!x || x.bosqich !== "savol") return;
   clearTimeout(x.tugash);
+  onlineSoatTozala();
   x.bosqich = "natija";
   Object.entries(x.javoblar).forEach(([id, b]) => { x.ochko[id] = (x.ochko[id] || 0) + b; });
   const s = x.savollar[x.i];
@@ -443,7 +453,7 @@ function oyinchiXabar(p) {
     x.i = p.i;
     renderOnlineQuestion(p.i, p.jami, p.matn, p.variantlar, p.kat, p.qolgan || p.vaqt, (vi) => {
       x.kanal.yubor({ tur: "javob", id: x.men.id, i: p.i, v: vi });
-    });
+    }, p.vaqt);
   }
   if (p.tur === "natija") {
     renderOnlineResult(p.togriMatn, (p.ballar && p.ballar[x.men.id]) || 0, p.jadval || [], x.men.id);
@@ -454,15 +464,18 @@ function oyinchiXabar(p) {
 }
 
 /* ---------- Shared Online Views ---------- */
-function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick) {
+function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick, jamiVaqt = vaqt) {
+  onlineSoatTozala();
+  const totalSec = Math.max(1, Number(jamiVaqt) || Number(vaqt) || 20);
+  const startRem = Math.max(0, Number(vaqt) || totalSec);
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-sky)">
       <div class="hf-room-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="mono" style="font-size:13px;color:#aca8a0">${i + 1} / ${jami}${kat ? ` · ${h(kat)}` : ""}</span>
-          <span class="mono" id="o-soat" style="font-size:20px;font-weight:700;color:var(--color-yellow)">${Math.ceil(vaqt)}</span>
+          <span class="mono" id="o-soat" style="font-size:20px;font-weight:700;color:var(--color-yellow)">${Math.ceil(startRem)}</span>
         </div>
-        <div class="hf-timer-track"><div class="hf-timer-fill" id="o-chiziq" style="width:100%"></div></div>
+        <div class="hf-timer-track"><div class="hf-timer-fill" id="o-chiziq" style="width:${(startRem / totalSec) * 100}%"></div></div>
         <h2 style="margin:18px 0 4px;font-size:clamp(20px,3vw,26px);line-height:1.25">${h(matn)}</h2>
         <div class="hf-opt-grid">
           ${variantlar.map((v, vi) => `<button type="button" class="hf-opt-btn" data-ov="${vi}">${h(v)}</button>`).join("")}
@@ -471,17 +484,22 @@ function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick) {
       </div>
     </div>
   `);
-  const end = Date.now() + vaqt * 1000;
-  const iv = taymerQosh(setInterval(() => {
-    const rem = Math.max(0, (end - Date.now()) / 1000);
+  const end = Date.now() + startRem * 1000;
+  let lastSec = Math.ceil(startRem);
+  onlineSoatIv = taymerQosh(setInterval(() => {
     const sEl = document.getElementById("o-soat");
     const cEl = document.getElementById("o-chiziq");
-    if (!sEl || !cEl) return;
-    sEl.textContent = Math.ceil(rem);
-    cEl.style.width = `${(rem / vaqt) * 100}%`;
+    if (!sEl || !cEl) { onlineSoatTozala(); return; }
+    const rem = Math.max(0, (end - Date.now()) / 1000);
+    const sec = Math.ceil(rem);
+    if (sec !== lastSec) {
+      lastSec = sec;
+      sEl.textContent = sec;
+    }
+    cEl.style.width = `${Math.min(100, (rem / totalSec) * 100)}%`;
     cEl.classList.toggle("low", rem <= 5);
-  }, 200));
-  void iv;
+    if (rem <= 0) onlineSoatTozala();
+  }, 100));
   ilova.querySelectorAll("[data-ov]").forEach((b) => {
     b.addEventListener("click", () => {
       ilova.querySelectorAll("[data-ov]").forEach((t) => { t.disabled = true; });
@@ -493,6 +511,7 @@ function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick) {
 }
 
 function renderOnlineResult(togri, ball, jadval, menId) {
+  onlineSoatTozala();
   const ok = ball > 0;
   sahifa(`
     <div class="hf-room-stage" style="--glow:${ok ? "var(--color-green)" : "var(--color-rose)"}">
@@ -513,6 +532,7 @@ function renderOnlineResult(togri, ball, jadval, menId) {
 }
 
 function showOnlinePodium(jadval, menId) {
+  onlineSoatTozala();
   const medals = ["🥇", "🥈", "🥉"];
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-yellow)">

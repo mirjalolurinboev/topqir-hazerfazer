@@ -1105,7 +1105,7 @@ img, svg { display: block; max-width: 100%; }
 .hf-timer-fill {
   height: 100%;
   background: var(--color-sky);
-  transition: width 0.2s linear, background-color 0.2s ease;
+  transition: width 0.12s linear, background-color 0.25s ease;
 }
 .hf-timer-fill.low { background: var(--color-rose); }
 
@@ -1401,5 +1401,5 @@ img, svg { display: block; max-width: 100%; }
 }
 
 .muted { color: var(--text-secondary); }
-.mono { font-family: var(--font-mono); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .center { text-align: center; }

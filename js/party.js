@@ -306,7 +306,12 @@ function playPeshona() {
       document.getElementById("ps-go").onclick = () => {
         running = true;
         left = 60;
-        iv = setInterval(() => { left--; draw(); }, 1000);
+        iv = setInterval(() => {
+          left--;
+          if (left <= 0) { draw(); return; }
+          const el = document.getElementById("ps-left");
+          if (el) el.textContent = `${left}s`;
+        }, 1000);
         tozalashniBelgila(() => clearInterval(iv));
         draw();
       };
@@ -317,7 +322,7 @@ function playPeshona() {
       <div class="center">
         <div style="display:flex;justify-content:space-between;margin-bottom:12px" class="mono">
           <span>Topildi: ${score}</span>
-          <span style="color:var(--color-yellow)">${left}s</span>
+          <span id="ps-left" style="color:var(--color-yellow)">${left}s</span>
         </div>
         <div style="padding:36px 16px;border-radius:20px;background:#22201c;font-size:clamp(28px,6vw,42px);font-weight:900;color:#fff;margin-bottom:18px">${h(w)}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -474,7 +479,12 @@ function playBirga() {
         </div>`, "#7c72e6");
       document.getElementById("br-go").onclick = () => {
         running = true;
-        iv = setInterval(() => { left--; draw(); }, 1000);
+        iv = setInterval(() => {
+          left--;
+          if (left <= 0) { draw(); return; }
+          const el = document.getElementById("br-left");
+          if (el) el.textContent = `${left}s`;
+        }, 1000);
         tozalashniBelgila(() => clearInterval(iv));
         draw();
       };
@@ -482,7 +492,7 @@ function playBirga() {
     }
     partyStage(`
       <div class="center">
-        <div class="mono" style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Ball: ${score}</span><span style="color:var(--color-yellow)">${left}s</span></div>
+        <div class="mono" style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Ball: ${score}</span><span id="br-left" style="color:var(--color-yellow)">${left}s</span></div>
         <div style="padding:32px 14px;border-radius:18px;background:#22201c;font-size:32px;font-weight:900;margin-bottom:16px">${h(list[idx % list.length])}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <button type="button" class="hf-btn hf-btn-danger" id="br-no">Oʻtkaz</button>
