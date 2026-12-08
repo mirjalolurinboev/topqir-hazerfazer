@@ -7,7 +7,7 @@ function boshSahifa() {
     ? `<div class="hf-resume-bar">
          <div>
            <b>Tugallanmagan oʻyin bor</b>
-           <div class="hf-resume-score">${h(saved.jamoalar[0].nom)} ${saved.jamoalar[0].ochko} : ${saved.jamoalar[1].ochko} ${h(saved.jamoalar[1].nom)} · ${Object.keys(saved.ochilgan).length}/36 katak</div>
+           <div class="hf-resume-score">${saved.jamoalar.map((j) => `${h(j.nom)} ${j.ochko}`).join(" · ")} · ${Object.keys(saved.ochilgan).length}/36 katak</div>
          </div>
          <a class="hf-btn hf-btn-primary hf-btn-sm" href="#/jamoa/doska">Davom ettirish →</a>
        </div>`
@@ -40,7 +40,7 @@ function boshSahifa() {
               <h2>Jamoa vs jamoa</h2>
               <button type="button" class="hf-q-circle" data-guide="jamoa" aria-label="Qanday oʻynaladi">?</button>
             </div>
-            <div class="hf-mode-meta">6 kategoriya · 36 ta savol · bitta ekran</div>
+            <div class="hf-mode-meta">2–6 jamoa · 6 kategoriya · 36 ta savol · bitta ekran</div>
             <div class="hf-mode-actions">
               <a class="hf-btn hf-btn-primary hf-btn-block" href="#/jamoa">Oʻyinni boshlash →</a>
             </div>

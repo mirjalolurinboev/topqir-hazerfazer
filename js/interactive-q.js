@@ -34,8 +34,9 @@ function traceDuck(size, start, dirs) {
 }
 
 function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previewDelta = null) {
-  const n0 = oyin.jamoalar[0].nom;
-  const n1 = oyin.jamoalar[1].nom;
+  const N = oyin.jamoalar.length;
+  const order = Array.from({ length: N }, (_, k) => (beruvchi + k) % N);
+  const metaAt = (idx) => (typeof teamMeta === "function" ? teamMeta(idx) : { cls: idx === 0 ? "t0" : "t1", color: idx === 0 ? "#2f7bff" : "#ff2d55" });
   const applyBtnLabel = (winIdx) => {
     if (winIdx < 0) {
       if (typeof previewDelta === "function") {
@@ -59,8 +60,8 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
 
   /* 1. CLOSEST WINS */
   if (q.type === "closest") {
-    const guesses = [null, null];
-    let turn = beruvchi;
+    const guesses = Array(N).fill(null);
+    let turnPos = 0;
     let buf = "";
     const handleKey = (k) => {
       if (k === "⌫") {
@@ -80,9 +81,9 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
           alertYoz("Son kiriting");
           return;
         }
-        guesses[turn] = num;
+        guesses[order[turnPos]] = num;
         buf = "";
-        turn = 1 - turn;
+        turnPos++;
         ovoz(640, 0.08);
         draw();
       } else if (buf.length < 11 && /^\d$/.test(k)) {
@@ -91,7 +92,7 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
       }
     };
     const onKb = (e) => {
-      if (!document.body.contains(container) || (guesses[0] !== null && guesses[1] !== null)) return;
+      if (!document.body.contains(container) || turnPos >= N) return;
       if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
       if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleKey(e.key); }
       else if (e.key === "-") { e.preventDefault(); handleKey("−"); }
@@ -103,18 +104,23 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
     if (typeof tozalashniBelgila === "function") tozalashniBelgila(() => window.removeEventListener("keydown", onKb));
 
     const draw = () => {
-      const bothDone = guesses[0] !== null && guesses[1] !== null;
-      if (bothDone) {
+      const allDone = turnPos >= N;
+      if (allDone) {
         lockCloseBtn();
-        const d0 = Math.abs(guesses[0] - q.exact);
-        const d1 = Math.abs(guesses[1] - q.exact);
-        const win = d0 === d1 ? beruvchi : d0 < d1 ? 0 : 1;
+        let win = order[0];
+        let bestDiff = Infinity;
+        for (const idx of order) {
+          const d = Math.abs(guesses[idx] - q.exact);
+          if (d < bestDiff) { bestDiff = d; win = idx; }
+        }
         container.innerHTML = `
           <h3 class="hf-q-text">${h(q.q)}</h3>
           <div class="hf-q-answer"><small>Aniq javob</small>${q.exact.toLocaleString("ru-RU")} ${h(q.unit || "")}</div>
-          <div class="hf-iq-grid">
-            <div class="hf-iq-box a"><b>${h(n0)}</b><div class="mono" style="font-size:24px">${guesses[0].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${Number(d0.toFixed(4)).toLocaleString("ru-RU")}</small></div>
-            <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:24px">${guesses[1].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${Number(d1.toFixed(4)).toLocaleString("ru-RU")}</small></div>
+          <div class="hf-iq-grid ${N > 2 ? "multi" : ""}">
+            ${oyin.jamoalar.map((j, idx) => {
+              const diff = Math.abs(guesses[idx] - q.exact);
+              return `<div class="hf-iq-box ${metaAt(idx).cls}"><b>${h(j.nom)}</b><div class="mono" style="font-size:24px">${guesses[idx].toLocaleString("ru-RU")}</div><small class="muted">Farq: ${Number(diff.toFixed(4)).toLocaleString("ru-RU")}</small></div>`;
+            }).join("")}
           </div>
           <p style="font-weight:900;margin:6px 0">🏆 Eng yaqin: ${h(oyin.jamoalar[win].nom)}</p>
           <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>
@@ -124,10 +130,11 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
         return;
       }
 
+      const curTeamIdx = order[turnPos];
       container.innerHTML = `
         <h3 class="hf-q-text">${h(q.q)}</h3>
-        <div class="hf-iq-box ${turn === 0 ? "a" : "b"}" style="width:100%;max-width:360px">
-          <b>${h(oyin.jamoalar[turn].nom)} navbati</b>
+        <div class="hf-iq-box ${metaAt(curTeamIdx).cls}" style="width:100%;max-width:360px">
+          <b>${h(oyin.jamoalar[curTeamIdx].nom)} navbati (${turnPos + 1}/${N})</b>
           <div class="hf-calc-disp">${h(buf || "0")}</div>
           <div class="hf-calc-keys" style="grid-template-columns:repeat(3,1fr)">
             ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "−", "0", ".", "⌫", "OK"].map((k) => `<button type="button" data-num="${k}" class="${k === "OK" ? "eq" : ""}" style="${k === "OK" ? "grid-column:span 2" : ""}">${k}</button>`).join("")}
@@ -144,29 +151,30 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
 
   /* 2. BLIND STOPWATCH */
   if (q.type === "stopwatch") {
-    const stops = [null, null];
-    let turn = beruvchi;
+    const stops = Array(N).fill(null);
+    let turnPos = 0;
     let running = false;
     let startAt = 0;
     let raf = 0;
 
     const draw = () => {
       cancelAnimationFrame(raf);
-      if (stops[0] !== null && stops[1] !== null) {
+      if (turnPos >= N) {
         lockCloseBtn();
-        const d0 = Math.abs(stops[0] - q.target);
-        const d1 = Math.abs(stops[1] - q.target);
-        const in0 = d0 <= q.band;
-        const in1 = d1 <= q.band;
         let win = -1;
-        if (in0 && in1) win = d0 <= d1 ? 0 : 1;
-        else if (in0) win = 0;
-        else if (in1) win = 1;
+        let bestDiff = Infinity;
+        for (const idx of order) {
+          const d = Math.abs(stops[idx] - q.target);
+          if (d <= q.band && d < bestDiff) { bestDiff = d; win = idx; }
+        }
         container.innerHTML = `
           <div class="muted" style="font-weight:800">Nishon: <span class="mono">${q.target.toFixed(2)}s</span> (±${q.band}s)</div>
-          <div class="hf-iq-grid">
-            <div class="hf-iq-box a"><b>${h(n0)}</b><div class="mono" style="font-size:28px">${stops[0].toFixed(2)}s</div><small class="muted">Farq: ${d0.toFixed(2)}s ${in0 ? "✓" : "✗"}</small></div>
-            <div class="hf-iq-box b"><b>${h(n1)}</b><div class="mono" style="font-size:28px">${stops[1].toFixed(2)}s</div><small class="muted">Farq: ${d1.toFixed(2)}s ${in1 ? "✓" : "✗"}</small></div>
+          <div class="hf-iq-grid ${N > 2 ? "multi" : ""}">
+            ${oyin.jamoalar.map((j, idx) => {
+              const d = Math.abs(stops[idx] - q.target);
+              const inside = d <= q.band;
+              return `<div class="hf-iq-box ${metaAt(idx).cls}"><b>${h(j.nom)}</b><div class="mono" style="font-size:26px">${stops[idx].toFixed(2)}s</div><small class="muted">Farq: ${d.toFixed(2)}s ${inside ? "✓" : "✗"}</small></div>`;
+            }).join("")}
           </div>
           <p style="font-weight:900">${win >= 0 ? `🏆 Gʻolib: ${h(oyin.jamoalar[win].nom)}` : "Hech kim oraliqqa tushmadi"}</p>
           <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>
@@ -176,11 +184,12 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
         return;
       }
 
+      const curTeamIdx = order[turnPos];
       container.innerHTML = `
         <h3 class="hf-q-text">Sekundomerni <span class="mono" style="color:var(--color-yellow)">${q.target.toFixed(2)}</span> soniyada toʻxtating!</h3>
         <div class="muted" style="font-size:13px">${q.hideAt === 0 ? "Raqamlar boshidan yashirin!" : `Raqamlar ${q.hideAt} soniyadan keyin yoʻqoladi`} · Yoʻl qoʻyiladigan farq ±${q.band}s</div>
-        <div class="hf-iq-box ${turn === 0 ? "a" : "b"}" style="width:100%;max-width:340px">
-          <b>${h(oyin.jamoalar[turn].nom)} navbati</b>
+        <div class="hf-iq-box ${metaAt(curTeamIdx).cls}" style="width:100%;max-width:340px">
+          <b>${h(oyin.jamoalar[curTeamIdx].nom)} navbati (${turnPos + 1}/${N})</b>
           <div id="sw-disp" class="mono" style="font-size:48px;font-weight:700;margin:8px 0">0.00</div>
           <button type="button" class="hf-btn ${running ? "hf-btn-danger" : "hf-btn-primary"}" id="sw-btn">${running ? "TOʻXTAT! ⏹" : "Boshlash ▶"}</button>
         </div>
@@ -207,9 +216,9 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
         } else {
           running = false;
           cancelAnimationFrame(raf);
-          stops[turn] = (performance.now() - startAt) / 1000;
+          stops[curTeamIdx] = (performance.now() - startAt) / 1000;
           ovoz(520, 0.12);
-          turn = 1 - turn;
+          turnPos++;
           draw();
         }
       });
@@ -249,10 +258,9 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
         </div>
         ${checked
           ? `<div class="hf-q-answer"><small>${ok ? "Toʻgʻri tartib!" : "Toʻgʻri javob:"}</small>${q.items.join(" → ")}</div>
-             <div class="hf-award-row">
-               <button type="button" class="hf-award-btn a" data-win="0">${h(n0)} topdi</button>
+             <div class="hf-award-row ${N > 2 ? "multi" : ""}">
+               ${oyin.jamoalar.map((j, idx) => `<button type="button" class="hf-award-btn ${metaAt(idx).cls}" data-win="${idx}">${h(j.nom)} topdi</button>`).join("")}
                <button type="button" class="hf-award-btn" data-win="-1">Hech kim</button>
-               <button type="button" class="hf-award-btn b" data-win="1">${h(n1)} topdi</button>
              </div>`
           : `<button type="button" class="hf-btn hf-btn-primary" id="ord-check">Tekshirish ✓</button>`}
       `;
@@ -282,8 +290,8 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
   if (q.type === "laser") {
     const sol = traceLaser(q.size, q.entry, q.mirrors);
     let phase = "ready"; // ready | flash | guess | done
-    const picks = [null, null];
-    let turn = beruvchi;
+    const picks = Array(N).fill(null);
+    let turnPos = 0;
 
     const draw = () => {
       const showMirrors = phase === "flash" || phase === "done";
@@ -309,19 +317,22 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
       } else if (phase === "flash") {
         actionHtml = `<div style="font-weight:900;color:var(--color-yellow)">DIQQAT! Oynalarni eslab qoling...</div>`;
       } else if (phase === "guess") {
+        const curTeamIdx = order[turnPos];
         actionHtml = `
-          <div style="font-weight:900">${h(oyin.jamoalar[turn].nom)}: lazer qaysi portdan chiqadi? (Kirish: ${entryPort})</div>
+          <div style="font-weight:900;color:${metaAt(curTeamIdx).color}">${h(oyin.jamoalar[curTeamIdx].nom)} (${turnPos + 1}/${N}): lazer qaysi portdan chiqadi? (Kirish: ${entryPort})</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:440px">
             ${ports.filter((p) => p.id !== entryPort).map((p) => `<button type="button" class="hf-pill-btn" data-port="${p.id}">${p.lbl}</button>`).join("")}
           </div>`;
       } else {
         lockCloseBtn();
-        const w0 = picks[0] === sol.port;
-        const w1 = picks[1] === sol.port;
-        const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
+        let win = -1;
+        for (const idx of order) {
+          if (picks[idx] === sol.port) { win = idx; break; }
+        }
+        const summary = oyin.jamoalar.map((j, idx) => `${h(j.nom)}: ${picks[idx]} ${picks[idx] === sol.port ? "✓" : "✗"}`).join(" · ");
         actionHtml = `
           <div class="hf-q-answer"><small>Chiqish porti</small>${sol.port}</div>
-          <div class="muted">${h(n0)}: ${picks[0]} ${w0 ? "✓" : "✗"} · ${h(n1)}: ${picks[1]} ${w1 ? "✓" : "✗"}</div>
+          <div class="muted">${summary}</div>
           <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>`;
         setTimeout(() => {
           const applyBtn = container.querySelector("#iq-apply");
@@ -343,10 +354,10 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
       });
       container.querySelectorAll("[data-port]").forEach((b) => {
         b.addEventListener("click", () => {
-          picks[turn] = b.dataset.port;
+          picks[order[turnPos]] = b.dataset.port;
           ovoz(640, 0.07);
-          if (picks[0] && picks[1]) phase = "done";
-          else turn = 1 - turn;
+          turnPos++;
+          if (turnPos >= N) phase = "done";
           draw();
         });
       });
@@ -360,8 +371,8 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
     const targetCell = traceDuck(q.size, q.start, q.dirs);
     const arrows = { up: "⬆️", down: "⬇️", left: "⬅️", right: "➡️" };
     let phase = "ready";
-    const picks = [null, null];
-    let turn = beruvchi;
+    const picks = Array(N).fill(null);
+    let turnPos = 0;
 
     const draw = () => {
       const cells = [];
@@ -374,18 +385,21 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
         }
       }
       let ctrl = "";
+      let win = -1;
       if (phase === "ready") {
         ctrl = `<button type="button" class="hf-btn hf-btn-primary" id="dk-go">Yoʻnalishlarni koʻrsatish (${q.flashSec}s) ▶</button>`;
       } else if (phase === "flash") {
         ctrl = `<div style="font-size:28px;letter-spacing:6px">${q.dirs.map((d) => arrows[d]).join(" ")}</div>`;
       } else if (phase === "guess") {
-        ctrl = `<div style="font-weight:900">${h(oyin.jamoalar[turn].nom)}: oʻrdak qaysi katakda toʻxtadi?</div>`;
+        const curTeamIdx = order[turnPos];
+        ctrl = `<div style="font-weight:900;color:${metaAt(curTeamIdx).color}">${h(oyin.jamoalar[curTeamIdx].nom)} (${turnPos + 1}/${N}): oʻrdak qaysi katakda toʻxtadi?</div>`;
       } else {
         lockCloseBtn();
-        const w0 = picks[0] === targetCell;
-        const w1 = picks[1] === targetCell;
-        const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
-        ctrl = `<div class="muted">${h(n0)}: ${w0 ? "Toʻgʻri ✓" : "Xato ✗"} · ${h(n1)}: ${w1 ? "Toʻgʻri ✓" : "Xato ✗"}</div>
+        for (const idx of order) {
+          if (picks[idx] === targetCell) { win = idx; break; }
+        }
+        const summary = oyin.jamoalar.map((j, idx) => `${h(j.nom)}: ${picks[idx] === targetCell ? "Toʻgʻri ✓" : "Xato ✗"}`).join(" · ");
+        ctrl = `<div class="muted">${summary}</div>
                 <button type="button" class="hf-btn hf-btn-primary" id="iq-apply">${h(applyBtnLabel(win))}</button>`;
       }
       container.innerHTML = `
@@ -400,18 +414,15 @@ function renderInteractiveQuestion(container, q, oyin, beruvchi, onDecide, previ
       });
       container.querySelectorAll("[data-cell]").forEach((b) => {
         b.addEventListener("click", () => {
-          picks[turn] = b.dataset.cell;
+          picks[order[turnPos]] = b.dataset.cell;
           ovoz(680, 0.08);
-          if (picks[0] && picks[1]) phase = "done";
-          else turn = 1 - turn;
+          turnPos++;
+          if (turnPos >= N) phase = "done";
           draw();
         });
       });
       container.querySelector("#iq-apply")?.addEventListener("click", (e) => {
         e.currentTarget.disabled = true;
-        const w0 = picks[0] === targetCell;
-        const w1 = picks[1] === targetCell;
-        const win = w0 && !w1 ? 0 : !w0 && w1 ? 1 : w0 && w1 ? beruvchi : -1;
         onDecide(win);
       });
     };

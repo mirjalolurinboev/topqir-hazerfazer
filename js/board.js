@@ -53,26 +53,30 @@ function yangiOyin(nomlar, vaqt = 60, surprises = true, pusA = null, pusB = null
   }
 
   const defPus = { ikki: true, tortib: true, tuzoq: true, hujum: true, uxlat: true, almashtir: true, ikki_urinish: true };
+  const pusArr = Array.isArray(pusA) ? pusA : [pusA, pusB];
+  const jamoalar = nomlar.map((nom, i) => ({
+    nom,
+    ochko: 0,
+    kartalar: { ...(pusArr[i] || defPus) },
+  }));
+
   saqla(JAMOA_KALIT, {
     ustunlar,
     yashirin,
     vaqt,
-    jamoalar: [
-      { nom: nomlar[0], ochko: 0, kartalar: pusA || { ...defPus } },
-      { nom: nomlar[1], ochko: 0, kartalar: pusB || { ...defPus } },
-    ],
+    jamoalar,
     navbat: 0,
     ochilgan: {},
     tileLog: {},
     tugadi: false,
     boshlandi: false,
-    tuzatishlar: [0, 0],
+    tuzatishlar: nomlar.map(() => 0),
   });
 }
 
 function jamoaOyinOl() {
   const o = ol(JAMOA_KALIT, null);
-  if (!o || !Array.isArray(o.ustunlar) || o.ustunlar.length !== 6 || !Array.isArray(o.jamoalar) || o.jamoalar.length !== 2) return null;
+  if (!o || !Array.isArray(o.ustunlar) || o.ustunlar.length !== 6 || !Array.isArray(o.jamoalar) || o.jamoalar.length < 2) return null;
   return o;
 }
 
@@ -88,8 +92,10 @@ function jamoaDoska() {
     rightHtml: `<button type="button" class="hf-pill-btn" id="hf-end-early">Yakunlash</button>`,
   });
 
+  const metaAt = (idx) => (typeof teamMeta === "function" ? teamMeta(idx) : { cls: idx === 0 ? "t0" : "t1", color: idx === 0 ? "#2f7bff" : "#ff2d55" });
+
   const teamBar = (j, idx) => {
-    const cls = idx === 0 ? "a" : "b";
+    const cls = metaAt(idx).cls;
     const active = oyin.navbat === idx ? "active" : "";
     const pus = POWERUP_DEFS.map((p) => {
       if (j.kartalar[p.key] === undefined) return "";
@@ -116,7 +122,7 @@ function jamoaDoska() {
       const kalit = ui * 6 + qi;
       const kim = oyin.ochilgan[kalit];
       if (kim !== undefined) {
-        const cls = kim === 0 ? "a" : kim === 1 ? "b" : "";
+        const cls = kim >= 0 ? metaAt(kim).cls : "";
         const log = oyin.tileLog?.[kalit];
         const surp = oyin.yashirin?.[kalit];
         let label = String(narx);
@@ -155,21 +161,41 @@ function jamoaDoska() {
       </div>`;
   }).join("");
 
-  sahifa(`
-    <div class="hf-board-stage">
+  const turnColor = metaAt(oyin.navbat).color;
+  const scoreboardHtml = oyin.jamoalar.length === 2
+    ? `
       <div class="hf-scoreboard">
         ${teamBar(oyin.jamoalar[0], 0)}
         <div class="hf-turn-pill">
           <small>Navbat</small>
-          <b style="color:${oyin.navbat === 0 ? "var(--color-sky)" : "var(--color-rose)"}">${h(oyin.jamoalar[oyin.navbat].nom)}</b>
+          <b style="color:${turnColor}">${h(oyin.jamoalar[oyin.navbat].nom)}</b>
           <div style="display:flex;gap:8px;align-items:center">
             <span class="muted" style="font-size:12px">${36 - ochilganSoni} ta katak qoldi</span>
             <button type="button" class="hf-adj-btn" id="hf-swap-turn" title="Navbatni almashtirish">⇄</button>
           </div>
         </div>
         ${teamBar(oyin.jamoalar[1], 1)}
-      </div>
+      </div>`
+    : `
+      <div class="hf-scoreboard multi">
+        <div class="hf-turn-strip">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="muted" style="font-size:12px;font-weight:800;letter-spacing:.06em">NAVBAT:</span>
+            <b style="color:${turnColor};font-size:16px">${h(oyin.jamoalar[oyin.navbat].nom)}</b>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="muted" style="font-size:12px">${36 - ochilganSoni} ta katak qoldi</span>
+            <button type="button" class="hf-adj-btn" id="hf-swap-turn" title="Navbatni keyingisiga oʻtkazish">⇄ Keyingi</button>
+          </div>
+        </div>
+        <div class="hf-teams-strip">
+          ${oyin.jamoalar.map((j, idx) => teamBar(j, idx)).join("")}
+        </div>
+      </div>`;
 
+  sahifa(`
+    <div class="hf-board-stage">
+      ${scoreboardHtml}
       <div class="hf-board-grid">${colsHtml}</div>
     </div>
   `);
@@ -241,7 +267,7 @@ function jamoaDoska() {
   });
   document.getElementById("hf-swap-turn")?.addEventListener("click", () => {
     const o = jamoaOyinOl();
-    saqla(JAMOA_KALIT, { ...o, navbat: 1 - o.navbat });
+    saqla(JAMOA_KALIT, { ...o, navbat: (o.navbat + 1) % o.jamoalar.length });
     jamoaDoska();
   });
   document.getElementById("hf-end-early")?.addEventListener("click", () => {
@@ -277,8 +303,10 @@ function savolOch(kalit) {
     kalit,
     ui,
     qi,
+    teamCount: oyin.jamoalar.length,
     navbat: oyin.navbat,
-    raqib: 1 - oyin.navbat,
+    raqib: (oyin.navbat + 1) % oyin.jamoalar.length,
+    tortibEga: null,
     narx: NARXLAR[qi],
     ustun,
     savol,
@@ -301,7 +329,9 @@ function savolOch(kalit) {
 
 function javobBeruvchi() {
   const s = joriySavol;
-  return s.yoqilgan.tuzoq || s.yoqilgan.tortib ? s.raqib : s.navbat;
+  if (s.yoqilgan.tortib && s.tortibEga !== null) return s.tortibEga;
+  if (s.yoqilgan.tuzoq) return s.raqib;
+  return s.navbat;
 }
 
 function savolAlmashtir(oyin) {
@@ -346,15 +376,14 @@ function savolModalChiz() {
       ? `<div class="hf-surprise-banner bomba">💣 Bomba! Topolmasangiz, ${s.narx} ochko ayriladi</div>`
       : "";
 
-  // Power-ups buttons
-  const egalar = {
-    ikki: s.navbat, hujum: s.navbat, uxlat: s.navbat, tuzoq: s.navbat,
-    almashtir: s.navbat, ikki_urinish: s.navbat, tortib: s.raqib,
-  };
+  const metaAt = (idx) => (typeof teamMeta === "function" ? teamMeta(idx) : { cls: idx === 0 ? "t0" : "t1", color: idx === 0 ? "#2f7bff" : "#ff2d55" });
+  const N = oyin.jamoalar.length;
+  const stealHolders = oyin.jamoalar.map((j, i) => (i !== s.navbat && j.kartalar?.tortib ? i : -1)).filter((i) => i >= 0);
   const almashgan = s.yoqilgan.tuzoq || s.yoqilgan.tortib;
   const puBtns = POWERUP_DEFS.map((p) => {
-    const ega = egalar[p.key];
-    const bor = oyin.jamoalar[ega]?.kartalar?.[p.key];
+    const bor = p.key === "tortib"
+      ? stealHolders.length > 0
+      : oyin.jamoalar[s.navbat]?.kartalar?.[p.key];
     if (!bor && !s.yoqilgan[p.key]) return "";
     const clash = ((p.key === "ikki" || p.key === "hujum") && almashgan) ||
       (p.key === "tuzoq" && s.yoqilgan.tortib) ||
@@ -366,6 +395,21 @@ function savolModalChiz() {
         <span>${h(p.nom)}</span>
       </button>`;
   }).join("");
+
+  let targetBarHtml = "";
+  if (N >= 3 && !s.javobKorindi && (s.yoqilgan.hujum || s.yoqilgan.tuzoq)) {
+    targetBarHtml = `
+      <div class="hf-target-bar">
+        <span class="muted" style="font-weight:800">Nishon jamoa:</span>
+        ${oyin.jamoalar.map((j, i) => i === s.navbat ? "" : `<button type="button" class="hf-pill-btn" data-target-team="${i}" style="height:28px;font-size:12px;border-color:${s.raqib === i ? metaAt(i).color : "var(--border-default)"};color:${s.raqib === i ? metaAt(i).color : "var(--text-primary)"}">${h(j.nom)}</button>`).join("")}
+      </div>`;
+  } else if (N >= 3 && !s.javobKorindi && s.yoqilgan.tortib && stealHolders.length > 1) {
+    targetBarHtml = `
+      <div class="hf-target-bar">
+        <span class="muted" style="font-weight:800">Kim tortib oladi:</span>
+        ${stealHolders.map((i) => `<button type="button" class="hf-pill-btn" data-steal-team="${i}" style="height:28px;font-size:12px;border-color:${s.tortibEga === i ? metaAt(i).color : "var(--border-default)"};color:${s.tortibEga === i ? metaAt(i).color : "var(--text-primary)"}">${h(oyin.jamoalar[i].nom)}</button>`).join("")}
+      </div>`;
+  }
 
   let mediaHtml = "";
   if (s.savol && typeof s.savol === "object") {
@@ -407,20 +451,20 @@ function savolModalChiz() {
 
   const fmtDelta = (d) => {
     const parts = [];
-    if (d[0]) parts.push(`${d[0] > 0 ? "+" : ""}${d[0]}`);
-    if (d[1]) parts.push(`${d[1] > 0 ? "+" : ""}${d[1]}`);
+    d.forEach((v) => { if (v) parts.push(`${v > 0 ? "+" : ""}${v}`); });
     return parts.length ? parts.join(" / ") : "0";
   };
-  const dA = ochkoHisobla(s, beruvchi, 0);
   const dN = ochkoHisobla(s, beruvchi, -1);
-  const dB = ochkoHisobla(s, beruvchi, 1);
 
   const bottomHtml = s.javobKorindi
     ? `
-      <div class="hf-award-row">
-        <button type="button" class="hf-award-btn a" data-win="0"><small>${beruvchi === 0 ? "Javob beruvchi" : "Oʻgʻirlash"} · ${h(fmtDelta(dA))}</small>${h(oyin.jamoalar[0].nom)} topdi</button>
+      <div class="hf-award-row ${N > 2 ? "multi" : ""}">
+        ${oyin.jamoalar.map((j, i) => {
+          const dT = ochkoHisobla(s, beruvchi, i);
+          const roleLbl = beruvchi === i ? "Javob beruvchi" : "Oʻgʻirlash";
+          return `<button type="button" class="hf-award-btn ${metaAt(i).cls}" data-win="${i}"><small>${roleLbl} · ${h(fmtDelta(dT))}</small>${h(j.nom)} topdi</button>`;
+        }).join("")}
         <button type="button" class="hf-award-btn" data-win="-1"><small>Hech kim · ${h(fmtDelta(dN))}</small>Topolmadi</button>
-        <button type="button" class="hf-award-btn b" data-win="1"><small>${beruvchi === 1 ? "Javob beruvchi" : "Oʻgʻirlash"} · ${h(fmtDelta(dB))}</small>${h(oyin.jamoalar[1].nom)} topdi</button>
       </div>`
     : `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -436,7 +480,7 @@ function savolModalChiz() {
         <div class="hf-q-cat-art">${catArtSvg(s.ustun.id, s.ustun.belgi)}</div>
         <div>
           <div class="muted" style="font-size:12px;font-weight:800">${h(s.ustun.nom)}</div>
-          <div style="font-weight:900;font-size:14px;color:${beruvchi === 0 ? "var(--color-sky)" : "var(--color-rose)"}">Javob beradi: ${h(oyin.jamoalar[beruvchi].nom)}${s.yoqilgan.ikki_urinish ? " (2 urinish!)" : ""}</div>
+          <div style="font-weight:900;font-size:14px;color:${metaAt(beruvchi).color}">Javob beradi: ${h(oyin.jamoalar[beruvchi].nom)}${s.yoqilgan.ikki_urinish ? " (2 urinish!)" : ""}</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
@@ -458,6 +502,7 @@ function savolModalChiz() {
         <button type="button" class="hf-pill-btn" id="hf-btn-draw">🎨 Doska</button>
       </div>
     </div>
+    ${targetBarHtml}
     ${drawerHtml}
     <div class="hf-q-bottom">${bottomHtml}</div>
   `, { wide: true, lockClose: true });
@@ -483,11 +528,29 @@ function savolModalChiz() {
       }
       const next = !s.yoqilgan[k];
       s.yoqilgan[k] = next;
+      if (k === "tortib") {
+        s.tortibEga = next ? (stealHolders[0] ?? s.raqib) : null;
+      }
       if (next && (k === "tuzoq" || k === "tortib")) {
         s.yoqilgan.ikki = false;
         s.yoqilgan.hujum = false;
       }
       ovoz(700, 0.08);
+      savolModalChiz();
+    });
+  });
+
+  scrim.querySelectorAll("[data-target-team]").forEach((b) => {
+    b.addEventListener("click", () => {
+      s.raqib = Number(b.dataset.targetTeam);
+      ovoz(620, 0.05);
+      savolModalChiz();
+    });
+  });
+  scrim.querySelectorAll("[data-steal-team]").forEach((b) => {
+    b.addEventListener("click", () => {
+      s.tortibEga = Number(b.dataset.stealTeam);
+      ovoz(620, 0.05);
       savolModalChiz();
     });
   });
@@ -604,7 +667,8 @@ function savolModalChiz() {
 }
 
 function ochkoHisobla(s, beruvchi, kimTopdi) {
-  const delta = [0, 0];
+  const n = s.teamCount || 2;
+  const delta = Array(n).fill(0);
   const base = s.narx;
   const xazinaMult = s.yashirin === "xazina" ? 2 : 1;
   const ownerAnswering = beruvchi === s.navbat;
@@ -614,10 +678,10 @@ function ochkoHisobla(s, beruvchi, kimTopdi) {
 
   if (kimTopdi === beruvchi) {
     delta[beruvchi] += full;
-    if (hujum) delta[1 - beruvchi] -= full;
+    if (hujum && s.raqib >= 0 && s.raqib < n && s.raqib !== beruvchi) delta[s.raqib] -= full;
     return delta;
   }
-  if (kimTopdi === 1 - beruvchi) delta[kimTopdi] += base * xazinaMult;
+  if (kimTopdi >= 0 && kimTopdi < n && kimTopdi !== beruvchi) delta[kimTopdi] += base * xazinaMult;
   if (s.yoqilgan.tuzoq || s.yashirin === "bomba") delta[beruvchi] -= base;
   return delta;
 }
@@ -629,14 +693,15 @@ function natijaniYoz(kimTopdi) {
   if (!oyin || !s) return;
   const beruvchi = javobBeruvchi();
   const delta = ochkoHisobla(s, beruvchi, kimTopdi);
-  const egalar = { ikki: s.navbat, hujum: s.navbat, uxlat: s.navbat, tuzoq: s.navbat, almashtir: s.navbat, ikki_urinish: s.navbat, tortib: s.raqib };
+  const tortibOwner = s.tortibEga !== null && s.tortibEga !== undefined ? s.tortibEga : s.raqib;
+  const egalar = { ikki: s.navbat, hujum: s.navbat, uxlat: s.navbat, tuzoq: s.navbat, almashtir: s.navbat, ikki_urinish: s.navbat, tortib: tortibOwner };
 
   const jamoalar = oyin.jamoalar.map((j, idx) => {
     const kartalar = { ...j.kartalar };
     Object.keys(s.yoqilgan).forEach((k) => {
       if (s.yoqilgan[k] && egalar[k] === idx) kartalar[k] = false;
     });
-    return { ...j, ochko: j.ochko + delta[idx], kartalar };
+    return { ...j, ochko: j.ochko + (delta[idx] || 0), kartalar };
   });
 
   const tags = [];
@@ -649,7 +714,7 @@ function natijaniYoz(kimTopdi) {
 
   const toastParts = [];
   delta.forEach((dv, idx) => {
-    if (dv !== 0) toastParts.push(`${oyin.jamoalar[idx].nom} ${dv > 0 ? "+" : ""}${dv}`);
+    if (dv !== 0 && oyin.jamoalar[idx]) toastParts.push(`${oyin.jamoalar[idx].nom} ${dv > 0 ? "+" : ""}${dv}`);
   });
   if (toastParts.length) {
     alertYoz(`${toastParts.join(" · ")}${tag ? " " + tag : ""}`);
@@ -659,7 +724,7 @@ function natijaniYoz(kimTopdi) {
   saqla(JAMOA_KALIT, {
     ...oyin,
     jamoalar,
-    navbat: 1 - oyin.navbat,
+    navbat: (oyin.navbat + 1) % oyin.jamoalar.length,
     ochilgan: { ...oyin.ochilgan, [s.kalit]: kimTopdi },
     tileLog: { ...(oyin.tileLog || {}), [s.kalit]: { delta, tag } },
   });
@@ -675,10 +740,12 @@ function jamoaNatija() {
   saqla(JAMOA_KALIT, { ...oyin, tugadi: true });
   boshQism({ aside: "Natijalar", backHref: "#/" });
 
-  const [a, b] = oyin.jamoalar;
-  const tie = a.ochko === b.ochko;
-  const winName = a.ochko > b.ochko ? a.nom : b.nom;
-  const diff = Math.abs(a.ochko - b.ochko);
+  const metaAt = (idx) => (typeof teamMeta === "function" ? teamMeta(idx) : { cls: idx === 0 ? "t0" : "t1", color: idx === 0 ? "#2f7bff" : "#ff2d55" });
+  const ranked = oyin.jamoalar.map((j, idx) => ({ ...j, idx })).sort((a, b) => b.ochko - a.ochko);
+  const topScore = ranked[0].ochko;
+  const coWinners = ranked.filter((r) => r.ochko === topScore);
+  const tie = coWinners.length > 1;
+  const diff = ranked.length > 1 ? ranked[0].ochko - ranked[1].ochko : 0;
 
   // Build 6x6 board map (rows 0..5 across 6 columns)
   const recapTiles = [];
@@ -686,11 +753,11 @@ function jamoaNatija() {
     for (let c = 0; c < 6; c++) {
       const k = c * 6 + r;
       const who = oyin.ochilgan[k];
-      recapTiles.push(`<div class="hf-recap-tile ${who === 0 ? "a" : who === 1 ? "b" : ""}"></div>`);
+      recapTiles.push(`<div class="hf-recap-tile ${who >= 0 ? metaAt(who).cls : ""}"></div>`);
     }
   }
 
-  const wonCount = Object.values(oyin.ochilgan).filter((v) => v === 0 || v === 1).length;
+  const wonCount = Object.values(oyin.ochilgan).filter((v) => v >= 0).length;
   const missedCount = Object.values(oyin.ochilgan).filter((v) => v === -1).length;
 
   ovoz(660, 0.14);
@@ -702,24 +769,20 @@ function jamoaNatija() {
       <div class="hf-results-hero">
         <div>
           <div class="hf-recap-board">${recapTiles.join("")}</div>
-          <div style="display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:12px;font-weight:800" class="muted">
-            <span style="color:var(--color-sky)">■ ${h(a.nom)}</span>
-            <span style="color:var(--color-rose)">■ ${h(b.nom)}</span>
+          <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;font-weight:800" class="muted">
+            ${oyin.jamoalar.map((j, idx) => `<span style="color:${metaAt(idx).color}">■ ${h(j.nom)}</span>`).join("")}
           </div>
         </div>
         <div>
           <div class="muted" style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em">Yakuniy natija</div>
-          <h1 class="hf-results-title">${tie ? "Durrang! 🤝" : `${h(winName)} gʻolib!`}</h1>
-          <p class="muted" style="font-size:16px;margin:0">${tie ? "Ikkala jamoa ham teng ochko toʻpladi." : `${diff.toLocaleString("ru-RU")} ochko farqi bilan gʻalaba.`}</p>
+          <h1 class="hf-results-title">${tie ? "Durrang! 🤝" : `${h(ranked[0].nom)} gʻolib!`}</h1>
+          <p class="muted" style="font-size:16px;margin:0">${tie ? `${coWinners.map((c) => h(c.nom)).join(" va ")} teng (${topScore.toLocaleString("ru-RU")}) ochko toʻpladi.` : `${diff.toLocaleString("ru-RU")} ochko farqi bilan gʻalaba.`}</p>
           <div class="hf-results-scores">
-            <div>
-              <div style="font-size:13px;font-weight:800;color:var(--color-sky)">${h(a.nom)}</div>
-              <div class="hf-results-num">${a.ochko.toLocaleString("ru-RU")}</div>
-            </div>
-            <div>
-              <div style="font-size:13px;font-weight:800;color:var(--color-rose)">${h(b.nom)}</div>
-              <div class="hf-results-num">${b.ochko.toLocaleString("ru-RU")}</div>
-            </div>
+            ${ranked.map((r, pos) => `
+              <div>
+                <div style="font-size:13px;font-weight:800;color:${metaAt(r.idx).color}">${pos + 1}. ${h(r.nom)}</div>
+                <div class="hf-results-num">${r.ochko.toLocaleString("ru-RU")}</div>
+              </div>`).join("")}
           </div>
           <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
             <button type="button" class="hf-btn hf-btn-primary" id="hf-new-game">Yangi oʻyin →</button>
