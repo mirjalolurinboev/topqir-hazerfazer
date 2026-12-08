@@ -33,13 +33,13 @@ function kinoHavoladan(kod) {
 }
 
 function kinoStartLocal(names) {
-  const savollar = aralash(KINO_SAVOLLAR).slice(0, 25).map(([matn, togri, xatolar, tur]) => ({
-    matn,
-    togri,
-    tur,
-    variantlar: aralash([togri, ...xatolar]),
-  }));
-  const [c0, c1] = aralash(KINO_QAHRAMONLAR);
+  const savollar = smartPick(KINO_SAVOLLAR, 25, (s) => s[0]).map(([matn, togri, xatolar, tur]) => {
+    markPlayed(matn);
+    return { matn, togri, tur, variantlar: aralash([togri, ...xatolar]) };
+  });
+  const [c0, c1] = smartPick(KINO_QAHRAMONLAR, 2, (c) => `kinochar:${c}`);
+  c0 && markPlayed(`kinochar:${c0}`);
+  c1 && markPlayed(`kinochar:${c1}`);
   const state = {
     names,
     ochko: [0, 0],

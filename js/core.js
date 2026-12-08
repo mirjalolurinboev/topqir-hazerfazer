@@ -4,6 +4,19 @@ const ilova = document.getElementById("ilova");
 const memStore = new Map();
 let cleanups = [];
 
+/* CSP-safe delegated image fallback for flagcdn / simpleicons */
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (!img || img.tagName !== "IMG") return;
+  if (img.dataset.fallbackFlag && typeof inlineFlagFallbackSvg === "function") {
+    const wrap = img.parentElement;
+    if (wrap) wrap.innerHTML = inlineFlagFallbackSvg(img.dataset.fallbackFlag);
+  } else if (img.dataset.fallbackLogo && typeof inlineLogoFallbackSvg === "function") {
+    const wrap = img.parentElement;
+    if (wrap) wrap.outerHTML = inlineLogoFallbackSvg(img.dataset.fallbackLogo);
+  }
+}, true);
+
 function h(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")

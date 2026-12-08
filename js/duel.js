@@ -28,7 +28,9 @@ function duelSozlash() {
 }
 
 function duelOyin(names, total) {
-  const qs = aralash(TESTLAR).slice(0, total).map(([q, ok, bad]) => ({ q, ok, opts: aralash([ok, ...bad]) }));
+  const picked = smartPick(TESTLAR, total, (s) => s[0]);
+  picked.forEach((s) => markPlayed(s[0]));
+  const qs = picked.map(([q, ok, bad]) => ({ q, ok, opts: aralash([ok, ...bad]) }));
   let i = 0;
   const scores = [0, 0];
 

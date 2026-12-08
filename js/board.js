@@ -1,7 +1,6 @@
 /* Team vs Team 6x6 Board, Question Modal (All 7 Power-ups + Scratchpad/Calc + Drawing Pad), Results Poster */
 
 const JAMOA_KALIT = "topqir-jamoa-oyin-v2";
-const OYNALGAN_KALIT = "topqir-oynalgan-savollar";
 const NARXLAR = [200, 200, 400, 400, 600, 600];
 
 let joriySavol = null;
@@ -16,26 +15,31 @@ function qAnswer(q) {
   if (q && typeof q === "object") return q.a || q.word || "";
   return "";
 }
-
-function ikkitaTanla(royxat, oynalgan) {
-  const qachon = new Map(oynalgan.map((m, i) => [m, i]));
-  const yangi = aralash(royxat.filter((s) => !qachon.has(qText(s))));
-  const eski = royxat
-    .filter((s) => qachon.has(qText(s)))
-    .sort((a, b) => qachon.get(qText(a)) - qachon.get(qText(b)));
-  return [...yangi, ...eski].slice(0, 2);
+function qHistKey(q) {
+  if (Array.isArray(q)) return q[0] || "";
+  if (q && typeof q === "object") {
+    if (q.flag) return `flag:${q.flag}`;
+    if (q.logo) return `logo:${q.logo}`;
+    if (q.type === "stopwatch") return `sw:${q.d}:${q.target}`;
+    if (q.type === "laser") return `lz:${q.d}:${q.entry?.join(",")}:${Object.entries(q.mirrors || {}).sort().map(([k, v]) => k + v).join(";")}`;
+    if (q.type === "duck") return `dk:${q.d}:${q.start?.join(",")}:${(q.dirs || []).join("")}`;
+    return q.q || q.word || "";
+  }
+  return String(q || "");
 }
 
-function oynalganDebBelgila(matn) {
-  if (!matn) return;
-  saqla(OYNALGAN_KALIT, [...ol(OYNALGAN_KALIT, []).filter((m) => m !== matn), matn].slice(-1000));
+function ikkitaTanla(royxat) {
+  return smartPick(royxat, 2, qHistKey);
+}
+
+function oynalganDebBelgila(q) {
+  markPlayed(typeof q === "string" ? q : qHistKey(q));
 }
 
 function yangiOyin(nomlar, vaqt = 60, surprises = true, pusA = null, pusB = null) {
-  const oynalgan = ol(OYNALGAN_KALIT, []);
   const ustunlar = pickerState.jamoaPicks.map((id) => {
     const k = ALL_KATEGORIYALAR.find((x) => x.id === id);
-    const savollar = [k.s200, k.s400, k.s600].flatMap((d) => ikkitaTanla(d, oynalgan));
+    const savollar = [k.s200, k.s400, k.s600].flatMap((d) => ikkitaTanla(d));
     return { id, nom: k.nom, belgi: k.belgi, savollar };
   });
 
@@ -210,7 +214,7 @@ function savolOch(kalit) {
     qolganMs: jamiVaqt ? jamiVaqt * 1000 : null,
     tugadiOvoz: false,
   };
-  oynalganDebBelgila(qText(savol));
+  oynalganDebBelgila(savol);
   if (joriySavol.yashirin) ovoz(joriySavol.yashirin === "xazina" ? 980 : 180, 0.35, "triangle");
   savolModalChiz();
 }
@@ -225,13 +229,13 @@ function savolAlmashtir(oyin) {
   const kat = ALL_KATEGORIYALAR.find((k) => k.id === s.ustun.id);
   if (!kat) return false;
   const tierKey = s.narx === 200 ? "s200" : s.narx === 400 ? "s400" : "s600";
-  const usedInCol = new Set(s.ustun.savollar.map(qText));
-  const candidates = (kat[tierKey] || []).filter((q) => !usedInCol.has(qText(q)));
-  if (!candidates.length) {
+  const usedInCol = new Set(s.ustun.savollar.map((q) => normQKey(qHistKey(q))));
+  const picks = smartPick(kat[tierKey] || [], 1, qHistKey, usedInCol);
+  if (!picks.length) {
     alertYoz("Bu katak uchun zaxira savol tugadi");
     return false;
   }
-  const replacement = tanla(candidates);
+  const replacement = picks[0];
   const ustunlar = oyin.ustunlar.map((u, idx) => {
     if (idx !== s.ui) return u;
     const savollar = u.savollar.map((q, qIdx) => (qIdx === s.qi ? replacement : q));
@@ -241,7 +245,7 @@ function savolAlmashtir(oyin) {
   joriySavol.savol = replacement;
   joriySavol.ustun = ustunlar[s.ui];
   joriySavol.yoqilgan = { ...joriySavol.yoqilgan, almashtir: true };
-  oynalganDebBelgila(qText(replacement));
+  oynalganDebBelgila(replacement);
   ovoz(760, 0.14);
   return true;
 }

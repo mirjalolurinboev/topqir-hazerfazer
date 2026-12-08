@@ -224,16 +224,33 @@ function renderPicker(mode) {
       e.stopPropagation();
       const cat = allCats.find((c) => c.id === b.dataset.catInfo);
       if (!cat) return;
+      const allItems = isTeam
+        ? [...(cat.s200 || []), ...(cat.s400 || []), ...(cat.s600 || [])]
+        : (cat.savollar || []);
+      const count = allItems.length;
+      const fresh = typeof countUnplayed === "function"
+        ? countUnplayed(allItems, (it) => {
+            if (Array.isArray(it)) return it[4]?.flag ? `flag:${it[4].flag}` : it[4]?.logo ? `logo:${it[4].logo}` : it[0];
+            if (it && typeof it === "object") {
+              if (it.flag) return `flag:${it.flag}`;
+              if (it.logo) return `logo:${it.logo}`;
+              if (it.type === "stopwatch") return `sw:${it.d}:${it.target}`;
+              if (it.type === "laser") return `lz:${it.d}:${it.entry?.join(",")}:${Object.entries(it.mirrors || {}).sort().map(([k, v]) => k + v).join(";")}`;
+              if (it.type === "duck") return `dk:${it.d}:${it.start?.join(",")}:${(it.dirs || []).join("")}`;
+              return it.q || it.word || "";
+            }
+            return "";
+          })
+        : count;
       const sample = isTeam
         ? (cat.s200?.[0]?.q || cat.s200?.[0]?.[0] || "Interaktiv topshiriq")
         : (cat.savollar?.[0]?.[0] || "");
-      const count = isTeam ? (cat.s200.length + cat.s400.length + cat.s600.length) : cat.savollar.length;
       const sc = modalOch(`
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
           <div style="width:52px;height:52px">${catArtSvg(cat.id, cat.belgi)}</div>
           <div>
             <h3 style="margin:0;font-size:20px;font-weight:900">${h(cat.nom)}</h3>
-            <span class="muted" style="font-size:13px">${count} ta savol · ${cat.isInteractive ? "Maxsus interaktiv oʻyin" : "Oddiy / vizual savollar"}</span>
+            <span class="muted" style="font-size:13px">${count} ta savol · Yangi savollar: <b style="color:var(--color-green-deep)">${fresh}/${count}</b></span>
           </div>
         </div>
         <div class="hf-resume-bar"><div><small class="muted">Namuna savol:</small><div style="font-weight:800;margin-top:4px">${h(sample)}</div></div></div>

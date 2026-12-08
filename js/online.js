@@ -62,8 +62,11 @@ function onlaynSavollarYig(soni, katlar = []) {
     togri: s[1],
     variantlar: aralash([s[1], ...(s[2] || [])]),
     kat: k.nom,
+    flag: s[4]?.flag || null,
+    logo: s[4]?.logo || null,
+    histKey: s[4]?.flag ? `flag:${s[4].flag}` : s[4]?.logo ? `logo:${s[4].logo}` : s[0],
   })));
-  return aralash(all).slice(0, soni);
+  return smartPick(all, soni, (item) => item.histKey);
 }
 
 /* ---------- Entry / Lobby Hub (#/onlayn) ---------- */
@@ -363,7 +366,18 @@ function savolniYubor() {
   const x = onlaynHolat;
   const s = x.savollar[x.i];
   const qolgan = Math.max(0, x.vaqt - (Date.now() - x.boshlandi) / 1000);
-  x.kanal.yubor({ tur: "savol", i: x.i, jami: x.savollar.length, matn: s.matn, variantlar: s.variantlar, kat: s.kat, qolgan, vaqt: x.vaqt });
+  x.kanal.yubor({
+    tur: "savol",
+    i: x.i,
+    jami: x.savollar.length,
+    matn: s.matn,
+    variantlar: s.variantlar,
+    kat: s.kat,
+    flag: s.flag || null,
+    logo: s.logo || null,
+    qolgan,
+    vaqt: x.vaqt,
+  });
 }
 
 function hostNextQ() {
@@ -380,11 +394,12 @@ function hostNextQ() {
   x.bosqich = "savol";
   x.javoblar = {};
   x.boshlandi = Date.now();
-  savolniYubor();
   const s = x.savollar[x.i];
+  if (s?.histKey) markPlayed(s.histKey);
+  savolniYubor();
   renderOnlineQuestion(x.i, x.savollar.length, s.matn, s.variantlar, s.kat, x.vaqt, (vi) => {
     boshlovchiXabar({ tur: "javob", id: x.men.id, i: x.i, v: vi });
-  });
+  }, x.vaqt, s);
   x.tugash = taymerQosh(setTimeout(hostRoundEnd, x.vaqt * 1000 + 300));
 }
 
@@ -453,7 +468,7 @@ function oyinchiXabar(p) {
     x.i = p.i;
     renderOnlineQuestion(p.i, p.jami, p.matn, p.variantlar, p.kat, p.qolgan || p.vaqt, (vi) => {
       x.kanal.yubor({ tur: "javob", id: x.men.id, i: p.i, v: vi });
-    }, p.vaqt);
+    }, p.vaqt, p);
   }
   if (p.tur === "natija") {
     renderOnlineResult(p.togriMatn, (p.ballar && p.ballar[x.men.id]) || 0, p.jadval || [], x.men.id);
@@ -464,10 +479,15 @@ function oyinchiXabar(p) {
 }
 
 /* ---------- Shared Online Views ---------- */
-function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick, jamiVaqt = vaqt) {
+function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick, jamiVaqt = vaqt, extra = null) {
   onlineSoatTozala();
   const totalSec = Math.max(1, Number(jamiVaqt) || Number(vaqt) || 20);
   const startRem = Math.max(0, Number(vaqt) || totalSec);
+  const mediaHtml = extra?.flag
+    ? `<div style="margin:14px auto 4px">${flagSvg(extra.flag)}</div>`
+    : extra?.logo
+      ? `<div style="margin:14px auto 4px">${logoSvg(extra.logo)}</div>`
+      : "";
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-sky)">
       <div class="hf-room-card">
@@ -476,6 +496,7 @@ function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick, jami
           <span class="mono" id="o-soat" style="font-size:20px;font-weight:700;color:var(--color-yellow)">${Math.ceil(startRem)}</span>
         </div>
         <div class="hf-timer-track"><div class="hf-timer-fill" id="o-chiziq" style="width:${(startRem / totalSec) * 100}%"></div></div>
+        ${mediaHtml}
         <h2 style="margin:18px 0 4px;font-size:clamp(20px,3vw,26px);line-height:1.25">${h(matn)}</h2>
         <div class="hf-opt-grid">
           ${variantlar.map((v, vi) => `<button type="button" class="hf-opt-btn" data-ov="${vi}">${h(v)}</button>`).join("")}

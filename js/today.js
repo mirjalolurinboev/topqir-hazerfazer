@@ -419,22 +419,25 @@ function playArrows(dateStr, g, rng) {
 function playTodayQuiz(dateStr, g, rng) {
   const total = 5;
   const results = [];
-  const flagCodes = ["uz", "tr", "jp", "kr", "fr", "it", "de", "es", "br", "ar", "ca", "ch", "gb", "us", "kz", "sa", "ae", "se", "no", "gr"];
-  const flagNames = {
-    uz: "Oʻzbekiston", tr: "Turkiya", jp: "Yaponiya", kr: "Janubiy Koreya", fr: "Fransiya",
-    it: "Italiya", de: "Germaniya", es: "Ispaniya", br: "Braziliya", ar: "Argentina",
-    ca: "Kanada", ch: "Shveysariya", gb: "Buyuk Britaniya", us: "AQSH", kz: "Qozogʻiston",
-    sa: "Saudiya Arabistoni", ae: "BAA", se: "Shvetsiya", no: "Norvegiya", gr: "Gretsiya",
-  };
+  const fallbackFlags = [
+    { code: "uz", name: "Oʻzbekiston", bad: ["Qozogʻiston", "Qirgʻiziston", "Ozarbayjon"] },
+    { code: "tr", name: "Turkiya", bad: ["Tunis", "Ozarbayjon", "Pokiston"] },
+    { code: "jp", name: "Yaponiya", bad: ["Janubiy Koreya", "Bangladesh", "Palau"] },
+    { code: "fr", name: "Fransiya", bad: ["Niderlandiya", "Italiya", "Rossiya"] },
+    { code: "br", name: "Braziliya", bad: ["Argentina", "Kolumbiya", "Portugaliya"] },
+  ];
+  const flagPool = aralash(Array.isArray(window.ALL_FLAGS) && window.ALL_FLAGS.length >= 20 ? window.ALL_FLAGS : fallbackFlags, rng);
 
+  let flagIdx = 0;
   const questions = Array.from({ length: total }, () => {
     if (g.id === "katta") {
       const [a, b] = aralash(DAVLATLAR, rng).slice(0, 2);
       return { q: "Qaysi davlatning maydoni kattaroq?", opts: [a[0], b[0]], ans: a[1] > b[1] ? a[0] : b[0] };
     }
     if (g.id === "bayroq") {
-      const pick = aralash(flagCodes, rng).slice(0, 4);
-      return { q: "Bu qaysi davlat bayrogʻi?", media: flagSvg(pick[0]), opts: aralash(pick.map((c) => flagNames[c]), rng), ans: flagNames[pick[0]] };
+      const f = flagPool[flagIdx % flagPool.length];
+      flagIdx++;
+      return { q: "Bu qaysi davlat bayrogʻi?", media: flagSvg(f.code), opts: aralash([f.name, ...f.bad], rng), ans: f.name };
     }
     if (g.id === "hisob") {
       const a = 12 + Math.floor(rng() * 40);
