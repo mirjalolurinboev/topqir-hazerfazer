@@ -60,10 +60,11 @@ function sahifa(html) {
   window.scrollTo(0, 0);
 }
 
-function aralash(arr, rng = Math.random) {
+function aralash(arr, rng) {
+  const rand = rng || (typeof secureRandom === "function" ? secureRandom : Math.random);
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

@@ -42,6 +42,9 @@ function yangiOyin(nomlar, vaqt = 60, surprises = true, pusA = null, pusB = null
     const savollar = [k.s200, k.s400, k.s600].flatMap((d) => ikkitaTanla(d));
     return { id, nom: k.nom, belgi: k.belgi, savollar };
   });
+  const dealtKeys = ustunlar.flatMap((u) => u.savollar.map(qHistKey));
+  if (typeof markManyPlayed === "function") markManyPlayed(dealtKeys);
+  else dealtKeys.forEach(oynalganDebBelgila);
 
   let yashirin = {};
   if (surprises) {
@@ -214,7 +217,9 @@ function savolOch(kalit) {
     qolganMs: jamiVaqt ? jamiVaqt * 1000 : null,
     tugadiOvoz: false,
   };
-  oynalganDebBelgila(savol);
+  if (typeof getPlayStat !== "function" || getPlayStat(qHistKey(savol)).c === 0) {
+    oynalganDebBelgila(savol);
+  }
   if (joriySavol.yashirin) ovoz(joriySavol.yashirin === "xazina" ? 980 : 180, 0.35, "triangle");
   savolModalChiz();
 }

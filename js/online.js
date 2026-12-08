@@ -299,6 +299,9 @@ function boshlovchiXabar(p) {
   const x = onlaynHolat;
   if (!x || !p) return;
   if (p.tur === "salom" && p.id && p.id !== x.men.id) {
+    if (Array.isArray(p.played) && typeof mergeRemotePlayed === "function") {
+      mergeRemotePlayed(p.played);
+    }
     const o = { id: p.id, ism: ismTozala(p.ism) || "Mehmon", rol: "oyinchi" };
     if (!x.odamlar.some((m) => m.id === o.id)) {
       x.odamlar.push(o);
@@ -345,6 +348,7 @@ function kutishEkrani() {
   });
   document.getElementById("boshla").addEventListener("click", () => {
     x.savollar = onlaynSavollarYig(x.soni, x.katlar);
+    if (typeof markManyPlayed === "function") markManyPlayed(x.savollar.map((s) => s.histKey));
     x.i = -1;
     hostNextQ();
   });
@@ -395,7 +399,7 @@ function hostNextQ() {
   x.javoblar = {};
   x.boshlandi = Date.now();
   const s = x.savollar[x.i];
-  if (s?.histKey) markPlayed(s.histKey);
+  if (s?.histKey && (typeof getPlayStat !== "function" || getPlayStat(s.histKey).c === 0)) markPlayed(s.histKey);
   savolniYubor();
   renderOnlineQuestion(x.i, x.savollar.length, s.matn, s.variantlar, s.kat, x.vaqt, (vi) => {
     boshlovchiXabar({ tur: "javob", id: x.men.id, i: x.i, v: vi });
@@ -437,7 +441,8 @@ async function xonagaKir(kod, ism) {
     return;
   }
   if (onlaynHolat !== holat) return;
-  holat.kanal.yubor({ tur: "salom", id, ism });
+  const played = typeof getRecentPlayedKeys === "function" ? getRecentPlayedKeys(300) : [];
+  holat.kanal.yubor({ tur: "salom", id, ism, played });
   taymerQosh(setTimeout(() => {
     if (onlaynHolat === holat && !holat.xonaTopildi) {
       sahifa(`

@@ -242,9 +242,12 @@ function renderPicker(mode) {
             return "";
           })
         : count;
+      const randFn = typeof secureRandom === "function" ? secureRandom : Math.random;
+      const samplePool = isTeam ? (cat.s200 || []) : (cat.savollar || []);
+      const sampleItem = samplePool.length ? samplePool[Math.floor(randFn() * samplePool.length)] : null;
       const sample = isTeam
-        ? (cat.s200?.[0]?.q || cat.s200?.[0]?.[0] || "Interaktiv topshiriq")
-        : (cat.savollar?.[0]?.[0] || "");
+        ? (sampleItem?.q || sampleItem?.[0] || "Interaktiv topshiriq")
+        : (sampleItem?.[0] || "");
       const sc = modalOch(`
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
           <div style="width:52px;height:52px">${catArtSvg(cat.id, cat.belgi)}</div>
