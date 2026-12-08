@@ -57,16 +57,38 @@ function taymerQosh(t) {
 function onlaynSavollarYig(soni, katlar = []) {
   const pool = typeof ONLAYN_KATEGORIYALAR !== "undefined" ? ONLAYN_KATEGORIYALAR : [];
   const chosen = katlar.length ? pool.filter((k) => katlar.includes(k.id)) : pool;
-  const all = chosen.flatMap((k) => (k.savollar || []).map((s) => ({
+  const HARD_IDS = new Set(["bayroq", "futbol", "jahon_kubogi", "yevropa_liga"]);
+  const toObj = (k, s) => ({
     matn: s[0],
     togri: s[1],
     variantlar: aralash([s[1], ...(s[2] || [])]),
     kat: k.nom,
+    d: s[3] || 1,
+    isHard: HARD_IDS.has(k.id),
     flag: s[4]?.flag || null,
     logo: s[4]?.logo || null,
     histKey: s[4]?.flag ? `flag:${s[4].flag}` : s[4]?.logo ? `logo:${s[4].logo}` : s[0],
-  })));
-  return smartPick(all, soni, (item) => item.histKey);
+  });
+
+  const primary = [];
+  const secondary = [];
+  chosen.forEach((k) => {
+    const hardCat = HARD_IDS.has(k.id);
+    (k.savollar || []).forEach((s) => {
+      const obj = toObj(k, s);
+      const isPrimary = hardCat ? obj.d >= 2 : obj.d <= 2;
+      if (isPrimary) primary.push(obj);
+      else secondary.push(obj);
+    });
+  });
+
+  const picked = smartPick(primary, soni, (item) => item.histKey);
+  if (picked.length < soni) {
+    const pickedSet = new Set(picked.map((p) => normQKey(p.histKey)));
+    const extra = smartPick(secondary, soni - picked.length, (item) => item.histKey, pickedSet);
+    return [...picked, ...extra];
+  }
+  return picked;
 }
 
 /* ---------- Entry / Lobby Hub (#/onlayn) ---------- */

@@ -97,9 +97,9 @@
         else t3.push(item);
       };
 
-      // Put pack items FIRST for bayroq & futbol so hard questions lead
+      // Put pack items FIRST for bayroq, futbol, and brend_logo so curated tiers/hard questions lead
       const packItems = packs[kat.id] || [];
-      const hardLead = kat.id === "futbol" || kat.id === "bayroq";
+      const hardLead = kat.id === "futbol" || kat.id === "bayroq" || kat.id === "brend_logo";
 
       if (hardLead) {
         packItems.forEach((it) => pushUnique(it, it.d || it[3] || 2));
@@ -127,13 +127,13 @@
         });
       }
 
-      // Ensure each tier (s200, s400, s600) has balanced depth if possible
-      const allBuckets = [t1, t2, t3];
+      // Balance adjacent tiers only so hard d=3 items never leak into easy s200 tiles
       for (let pass = 0; pass < 40; pass++) {
-        const minIdx = allBuckets.reduce((best, b, i) => (b.length < allBuckets[best].length ? i : best), 0);
-        const maxIdx = allBuckets.reduce((best, b, i) => (b.length > allBuckets[best].length ? i : best), 0);
-        if (allBuckets[minIdx].length >= 34 || allBuckets[maxIdx].length <= allBuckets[minIdx].length + 1) break;
-        allBuckets[minIdx].push(allBuckets[maxIdx].pop());
+        if (t1.length < 34 && t2.length > 34) { t1.push(t2.pop()); continue; }
+        if (t3.length < 34 && t2.length > 34) { t3.push(t2.pop()); continue; }
+        if (t2.length < 34 && t1.length > 34) { t2.push(t1.pop()); continue; }
+        if (t2.length < 34 && t3.length > 34) { t2.push(t3.pop()); continue; }
+        break;
       }
 
       kat.s200 = t1;
