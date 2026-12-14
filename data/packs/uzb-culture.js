@@ -145,7 +145,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Yevropada «Uygʻonish davri» (Renessans) birinchi boʻlib qaysi mamlakatda boshlangan?", "Italiya", ["Fransiya", "Angliya", "Germaniya"], 2],
     ["Rossiya imperatori Pyotr I Boltiq boʻyida qaysi yangi poytaxt shaharni barpo etgan?", "Sankt-Peterburg", ["Qozon", "Novgorod", "Vladivostok"], 2],
     ["Shayboniylar davlatining asoschisi Muhammad Shayboniyxon Movarounnahrda qaysi sulola oʻrnida hokimiyatga kelgan?", "Temuriylar", ["Somoniylar", "Qoraxoniylar", "Gʻaznaviylar"], 2],
-    ["Ikkinchi jahon urushi yillarida Oʻzbekiston xalqi jahon tarixiga qanday insonparvarlik jasorati bilan kirgan?", "Evakuatsiya qilinganlar va yetim bolalarni bagʻriga olgani bilan", ["Urush davomida butunlay betaraf davlat maqomini saqlab qolgani bilan", "Dengiz floti uchun yuzlab yirik harbiy kemalar qurib bergani bilan", "Barcha tashqi chegaralarini urush tugaguncha butunlay yopgani bilan"], 2],
+    ["Ikkinchi jahon urushi yillarida Oʻzbekiston xalqi jahon tarixiga qanday insonparvarlik jasorati bilan kirgan?", "Evakuatsiya qilinganlar va yetim bolalarni bagʻriga olgani bilan", ["Frontdan qaytgan askarlar uchun maxsus shaharlar qurgani bilan", "Urushda zarar koʻrgan muzeylarni toʻliq tiklab bergani bilan", "Qoʻshni davlatlarga bepul don va paxta ulashib turgani bilan"], 2],
 
     // d=3
     ["Hindistonda ulkan saltanat qurgan mashhur Boburiy podshoh Akbarshoh Zahiriddin Boburning kimisi boʻlgan?", "Nevarasi", ["Akasi", "Amakisi", "Qaynotasi"], 3],
@@ -153,7 +153,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Xorazmda ilk oʻzbek fotosuratchisi va kinooperatori sifatida tarixda qolgan mashhur ijodkor kim?", "Xudoybergan Devonov", ["Nabi Gʻaniyev", "Komil Yormatov", "Shuhrat Abbosov"], 3],
     ["Xorazmda joylashgan va ming yillik tarixi YuNESKOda nishonlangan qadimiy ilm markazi qanday ataladi?", "Maʼmun akademiyasi", ["Ulugʻbek maktabi", "Bayt ul-Hikma", "Gundishapur"], 3],
     ["1395-yilda Amir Temur Terek daryosi boʻyidagi jangda qaysi Oltin Oʻrda xonini yenggan?", "Toʻxtamishxon", ["Botuxon", "Oʻzbekxon", "Mamay"], 3],
-    ["Afsonaga koʻra, qadimgi yunonlar Troya shahrini egallash uchun qanday mashhur hiylani qoʻllashgan?", "Ichiga jangchilar yashirilgan ulkan yogʻoch ot yasashgan", ["Shahar devori ostidan uzun yerosti yoʻlini qazib kirishgan", "Atrofdagi katta daryo oqimini shahar tomonga burishgan", "Tunda ulkan havo sharlarida qalʼa ichiga uchib kirishgan"], 3],
+    ["Afsonaga koʻra, qadimgi yunonlar Troya shahrini egallash uchun qanday mashhur hiylani qoʻllashgan?", "Ichiga jangchilar yashirilgan ulkan yogʻoch ot yasashgan", ["Shahar devori ostidan uzun yerosti yoʻlini qazib kirishgan", "Atrofdagi katta daryo oqimini shahar tomonga burishgan", "Savdogar kiyimini kiygan askarlarni ichkariga yuborishgan"], 3],
     ["1937–1938-yillardagi Stalin qatagʻonlari qurboni boʻlgan oʻzbek adiblari uchligi qaysi?", "Abdulla Qodiriy, Choʻlpon, Fitrat", ["Oybek, Gʻafur Gʻulom, Zulfiya", "Hamid Olimjon, Uygʻun, Shayxzoda", "Oʻtkir Hoshimov, Said Ahmad, Asqad Muxtor"], 3],
     ["Ikkinchi jahon urushida general Sobir Rahimov qaysi unvonga sazovor boʻlgan ilk oʻzbek sarkardasi hisoblanadi?", "Sovet Ittifoqi Qahramoni", ["Sovet Ittifoqi marshali", "Dengiz floti bosh admirali", "Qurolli kuchlar generalissimusi"], 3],
     ["Tarixda mashhur «Barcha yoʻllar ...ga olib boradi» iborasi qaysi qadimiy poytaxt shahar haqida aytilgan?", "Rim", ["Afina", "Bobil", "Istanbul"], 3],
