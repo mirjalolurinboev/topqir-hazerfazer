@@ -50,7 +50,7 @@
     adabiyot: ["adabiyot"],
     oshxona: ["oshxona"],
     hayvon: ["hayvon"],
-    topishmoq: ["umumiy"],
+    topishmoq: [],
     mantiq: ["raqam"],
     kimmen: ["kimbu"],
     brend: ["brend"],
@@ -97,22 +97,19 @@
         else t3.push(item);
       };
 
-      // Put pack items FIRST for bayroq, futbol, and brend_logo so curated tiers/hard questions lead
+      // Put pack items FIRST for bayroq and brend_logo so curated flag/logo metadata leads
       const packItems = packs[kat.id] || [];
-      const hardLead = kat.id === "futbol" || kat.id === "bayroq" || kat.id === "brend_logo";
+      const packLead = kat.id === "bayroq" || kat.id === "brend_logo";
 
-      if (hardLead) {
+      if (packLead) {
         packItems.forEach((it) => pushUnique(it, it.d || it[3] || 2));
       }
 
-      // Skip baby-easy legacy futbol items if pack already has >= 90 hard ones
-      if (!(kat.id === "futbol" && packItems.length >= 90)) {
-        (kat.s200 || []).forEach((it) => pushUnique(it, 1));
-        (kat.s400 || []).forEach((it) => pushUnique(it, 2));
-        (kat.s600 || []).forEach((it) => pushUnique(it, 3));
-      }
+      (kat.s200 || []).forEach((it) => pushUnique(it, 1));
+      (kat.s400 || []).forEach((it) => pushUnique(it, 2));
+      (kat.s600 || []).forEach((it) => pushUnique(it, 3));
 
-      if (!hardLead) {
+      if (!packLead) {
         packItems.forEach((it) => pushUnique(it, it.d || it[3] || 2));
       }
 
@@ -127,14 +124,11 @@
         });
       }
 
-      // Balance adjacent tiers only so hard d=3 items never leak into easy s200 tiles
-      for (let pass = 0; pass < 40; pass++) {
-        if (t1.length < 34 && t2.length > 34) { t1.push(t2.pop()); continue; }
-        if (t3.length < 34 && t2.length > 34) { t3.push(t2.pop()); continue; }
-        if (t2.length < 34 && t1.length > 34) { t2.push(t1.pop()); continue; }
-        if (t2.length < 34 && t3.length > 34) { t2.push(t3.pop()); continue; }
-        break;
-      }
+      // Strictly preserve calibrated tiers (d=1->s200, d=2->s400, d=3->s600); only rescue an empty/under-2 tier
+      if (t1.length < 2 && t2.length > 2) t1.push(t2.pop());
+      if (t3.length < 2 && t2.length > 2) t3.push(t2.pop());
+      if (t2.length < 2 && t1.length > 2) t2.push(t1.pop());
+      if (t2.length < 2 && t3.length > 2) t2.push(t3.pop());
 
       kat.s200 = t1;
       kat.s400 = t2;
@@ -210,9 +204,7 @@
       if (isHardPriority) {
         packKeys.forEach((pk) => (packs[pk] || []).forEach(addTuple));
       }
-      if (!(oKat.id === "futbol" && (packs.futbol || []).length >= 90)) {
-        (oKat.savollar || []).forEach(addTuple);
-      }
+      (oKat.savollar || []).forEach(addTuple);
       if (!isHardPriority) {
         packKeys.forEach((pk) => (packs[pk] || []).forEach(addTuple));
       }

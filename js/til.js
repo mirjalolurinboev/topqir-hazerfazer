@@ -155,7 +155,7 @@ let ruYuklash = null;
 function tilYukla() {
   if (joriyTil() !== "ru" || window.ONLAYN_RU) return Promise.resolve();
   if (!ruYuklash) {
-    ruYuklash = skriptYukla("data/ru/onlayn-ru.js?v=20261214c").catch(() => { ruYuklash = null; });
+    ruYuklash = skriptYukla("data/ru/onlayn-ru.js?v=20261214e").catch(() => { ruYuklash = null; });
   }
   return ruYuklash;
 }
