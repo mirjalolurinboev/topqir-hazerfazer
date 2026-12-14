@@ -56,9 +56,18 @@ function kirillBolak(soz) {
   return out;
 }
 
+/* Lotinda qoladigan naqshga tushib qolgan oʻzimizning soʻz va qisqartmalar */
+const KR_OZIMIZ = /^([Ss]ath|[Ff]ath|YuN|ShHT|YaIM|YaST|DiKap|MakG|MakK|DeBey)/;
+/* Chet nomiga ulangan oʻzbekcha qoʻshimcha: Facebookʼga, UFCda */
+const KR_QOSHIMCHA = /^([A-Za-z0-9]+ʼ|[A-Z]{2,}|Minecraft|Netflix|Nether|Sonic)(ni|ga|da|dan|ning|dagi)$/;
+
 function kirillSoz(soz) {
   if (/^TsSKA/.test(soz)) return "ЦСКА" + kirillBolak(soz.slice(5));
-  if (!/[a-z]/i.test(soz) || KR_QOLSIN.some((re) => re.test(soz))) return soz;
+  if (!/[a-z]/i.test(soz)) return soz;
+  if (!KR_OZIMIZ.test(soz) && KR_QOLSIN.some((re) => re.test(soz))) {
+    const q = KR_QOSHIMCHA.exec(soz);
+    return q ? q[1] + kirillBolak(q[2]) : soz;
+  }
   soz = soz
     .replace(/^(ob|sub)(?=yekt)/i, "$1ʼ")
     .replace(/^(pi)ts(?=a)|^(ni)tss/i, (m, a, b) => (a || b) + "цц")
@@ -81,7 +90,7 @@ function kirill(matn) {
   return String(matn ?? "")
     .replace(/([ogOG])[ʻ'‘’`´]/g, "$1ʻ")
     .replace(/([a-z])[ʼ'‘’`´](?=[a-z])/gi, "$1ʼ")
-    .replace(/\{\w+\}|[A-Za-z0-9ʻʼ]+/g, (m) => (m[0] === "{" ? m : kirillSoz(m)));
+    .replace(/\{\w+\}|[A-Za-z0-9À-ÖØ-öø-ÿʻʼ]+/g, (m) => (m[0] === "{" ? m : kirillSoz(m)));
 }
 
 /* ---------- Ruscha ---------- */
