@@ -15,7 +15,7 @@ const KR_YUMSHOQ = [
   ["intervyu", "интервью"], ["premyer", "премьер"], ["rolik", "ролик"], ["vals", "вальс"],
   ["medal", "медаль"], ["rol", "роль"], ["model", "модель"], ["avtomobil", "автомобиль"],
   ["festival", "фестиваль"], ["spektakl", "спектакль"], ["portfel", "портфель"], ["parol", "пароль"],
-  ["nol", "ноль"], ["aprel", "апрель"], ["iyun", "июнь"], ["iyul", "июль"], ["yanvar", "январь"],
+  ["nol", "ноль"], ["noyer", "нойер"], ["sevilya", "севилья"], ["tortilya", "тортилья"], ["paelya", "паэлья"], ["vilya", "вилья"], ["ilya", "илья"], ["aprel", "апрель"], ["iyun", "июнь"], ["iyul", "июль"], ["yanvar", "январь"],
   ["fevral", "февраль"], ["sentabr", "сентябрь"], ["oktabr", "октябрь"], ["noyabr", "ноябрь"], ["dekabr", "декабрь"],
 ];
 /* "ts" → "ц" boʻladigan oʻzlashmalar (qolgan hollarda ts — тс: ketsa, butsa emas, Potter soʻzlari kabi) */
@@ -44,9 +44,10 @@ function kirillBolak(soz) {
     const ikki = past.slice(i, i + 2);
     let harf, qadam;
     if (uch === "yoʻ") { harf = "й"; qadam = 1; }
+    else if (ikki === "ye" && /[bcdfgklmnpqrstvxz]/.test(past[i - 1] ?? "") && !past.startsWith("yangiyer")) { harf = "ье"; qadam = 2; }
     else if (ikki === "ts" && /^ts(iya|ion)/.test(past.slice(i))) { harf = "ц"; qadam = 2; }
     else if (KR_JUFT[ikki]) { harf = KR_JUFT[ikki]; qadam = 2; }
-    else if (past[i] === "e" && (i === 0 || KR_UNLI.includes(past[i - 1]))) { harf = "э"; qadam = 1; }
+    else if (past[i] === "e" && (i === 0 || (past[i - 1] !== "i" && KR_UNLI.includes(past[i - 1])))) { harf = "э"; qadam = 1; }
     else { harf = KR_HARF[past[i]] ?? soz[i]; qadam = 1; }
     out += katta(harf, soz[i]);
     i += qadam;
