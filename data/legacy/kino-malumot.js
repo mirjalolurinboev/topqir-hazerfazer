@@ -20,8 +20,8 @@ const KINO_SAVOLLAR = [
   ["🦍🏙️", "King-Kong", ["Godzilla", "Maymunlar sayyorasi", "Yura davri parki"], "emoji"],
   ["🐀👨‍🍳", "Ratatuy", ["Stuart Littl", "Kung-fu panda", "Zootopiya"], "emoji"],
   ["🕷️🧑🏙️", "Oʻrgimchak odam", ["Betmen", "Temir odam", "Supermen"], "emoji"],
-  ["👽📞🏠", "Oʻzga sayyoralik (E.T.)", ["Avatar", "Yulduzlar jangi", "Transformerlar"], "emoji"],
-  ["🐟🦈🏖️", "Jagʻlar (Jaws)", ["Nemoni izlab", "Akulalar ertagi", "Titanik"], "emoji"],
+  ["👽📞🏠", "Oʻzga sayyoralik", ["Avatar", "Yulduzlar jangi", "Transformerlar"], "emoji"],
+  ["🐟🦈🏖️", "Jagʻlar", ["Nemoni izlab", "Akulalar ertagi", "Titanik"], "emoji"],
 
   ["«Titanik» filmining rejissyori kim?", "Jeyms Kemeron", ["Stiven Spilberg", "Kristofer Nolan", "Ridli Skott"], "oddiy"],
   ["Garri Potter Xogvartsda qaysi fakultetda oʻqigan?", "Griffindor", ["Slizerin", "Kogtevran", "Puffendui"], "oddiy"],
