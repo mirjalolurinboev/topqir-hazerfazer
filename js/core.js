@@ -192,7 +192,7 @@ function boshQism({ aside = "", rightHtml = "", backHref = null, searchHtml = ""
       <button type="button" class="hf-icon-btn" id="hf-theme-btn" title="${dark ? "Yorugʻ rejim" : "Qorongʻi rejim"}" aria-label="Tema">
         ${dark ? "☀️" : "🌙"}
       </button>
-      ${backHref !== null ? `<a class="hf-pill-btn" href="${backHref}">‹ Orqaga</a>` : ""}
+      ${backHref !== null ? `<a class="hf-pill-btn" style="white-space:nowrap" href="${backHref}">‹ ${typeof T === "function" && /^#\/(onlayn|k\/)/.test(location.hash) ? T("Orqaga") : "Orqaga"}</a>` : ""}
     </div>
   `;
   document.getElementById("hf-theme-btn")?.addEventListener("click", () => {

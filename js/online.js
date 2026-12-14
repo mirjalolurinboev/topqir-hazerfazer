@@ -108,27 +108,29 @@ function onlaynBosh(subMode = null) {
 }
 
 function hostNamePrompt() {
-  boshQism({ aside: "Xona ochish", backHref: "#/onlayn" });
+  boshQism({ aside: T("Xona ochish"), backHref: "#/onlayn" });
   const savedIsm = ol("topqir-onlayn-ism", "");
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-sky)">
       <div class="hf-room-card">
-        <div class="muted" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Onlayn bellashuv</div>
-        <h1 style="margin:6px 0 8px;font-size:28px;font-weight:900">Xona ochish</h1>
-        <p style="color:#aca8a0;margin:0 0 18px">Ismingizni kiriting. Xona kodi va QR havola tayyor boʻladi.</p>
-        <label style="display:block;font-size:13px;font-weight:800;color:#aca8a0;margin-bottom:6px">Ismingiz</label>
-        <input class="hf-room-input" id="hf-host-name" maxlength="16" value="${h(savedIsm)}" placeholder="Masalan, Sardor" />
+        <div class="muted" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">${T("Onlayn bellashuv")}</div>
+        <h1 style="margin:6px 0 8px;font-size:28px;font-weight:900">${T("Xona ochish")}</h1>
+        <p style="color:#aca8a0;margin:0 0 18px">${T("Ismingizni kiriting. Xona kodi va QR havola tayyor boʻladi.")}</p>
+        <label style="display:block;font-size:13px;font-weight:800;color:#aca8a0;margin-bottom:6px">${T("Ismingiz")}</label>
+        <input class="hf-room-input" id="hf-host-name" maxlength="16" value="${h(savedIsm)}" placeholder="${T("Masalan, Sardor")}" />
+        ${tilTanlagichHtml()}
         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-          <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="hf-host-go" style="background:#ece7dd;color:#151515">Xona ochish →</button>
+          <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="hf-host-go" style="background:#ece7dd;color:#151515">${T("Xona ochish →")}</button>
         </div>
       </div>
     </div>
   `);
   const inp = document.getElementById("hf-host-name");
   inp.focus();
+  tilTanlagichUla(hostNamePrompt);
   const go = () => {
     const ism = ismTozala(inp.value);
-    if (!ism) { alertYoz("Ismingizni kiriting"); return; }
+    if (!ism) { alertYoz(T("Ismingizni kiriting")); return; }
     saqla("topqir-onlayn-ism", ism);
     xonaOch({
       ism,
@@ -143,27 +145,28 @@ function hostNamePrompt() {
 }
 
 function onlaynKirishHub() {
-  boshQism({ aside: "Xonaga kirish", backHref: "#/onlayn" });
+  boshQism({ aside: T("Xonaga kirish"), backHref: "#/onlayn" });
   const savedIsm = ol("topqir-onlayn-ism", "");
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-sky)">
       <div class="hf-room-card">
-        <h1 style="margin:0 0 8px;font-size:28px;font-weight:900">Xonaga kirish</h1>
-        <p style="color:#aca8a0;margin:0 0 18px">4 harfli xona kodini va ismingizni kiriting.</p>
+        <h1 style="margin:0 0 8px;font-size:28px;font-weight:900">${T("Xonaga kirish")}</h1>
+        <p style="color:#aca8a0;margin:0 0 18px">${T("4 harfli xona kodini va ismingizni kiriting.")}</p>
         <div style="display:grid;gap:12px">
           <div>
-            <label style="display:block;font-size:12px;font-weight:800;color:#aca8a0;margin-bottom:6px">XONA KODI</label>
+            <label style="display:block;font-size:12px;font-weight:800;color:#aca8a0;margin-bottom:6px">${T("Xona kodi").toUpperCase()}</label>
             <input class="hf-room-input mono" id="k-kod" maxlength="4" placeholder="XPFA" style="text-transform:uppercase;letter-spacing:.18em;font-size:22px;text-align:center" />
           </div>
           <div>
-            <label style="display:block;font-size:12px;font-weight:800;color:#aca8a0;margin-bottom:6px">ISMINGIZ</label>
-            <input class="hf-room-input" id="k-ism" maxlength="16" value="${h(savedIsm)}" placeholder="Masalan, Madina" />
+            <label style="display:block;font-size:12px;font-weight:800;color:#aca8a0;margin-bottom:6px">${T("Ismingiz").toUpperCase()}</label>
+            <input class="hf-room-input" id="k-ism" maxlength="16" value="${h(savedIsm)}" placeholder="${T("Masalan, Madina")}" />
           </div>
-          <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="k-kir" style="background:#ece7dd;color:#151515">Kirish →</button>
+          ${tilTanlagichHtml()}
+          <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="k-kir" style="background:#ece7dd;color:#151515">${T("Kirish →")}</button>
         </div>
         <div style="margin-top:24px;border-top:1px solid #ffffff14;padding-top:16px">
-          <div style="font-size:13px;font-weight:800;color:#aca8a0;margin-bottom:10px">OCHIQ XONALAR</div>
-          <div id="ochiq-xonalar" style="display:grid;gap:8px"><span style="color:#76746e;font-size:13px">Qidirilmoqda...</span></div>
+          <div style="font-size:13px;font-weight:800;color:#aca8a0;margin-bottom:10px">${T("Ochiq xonalar").toUpperCase()}</div>
+          <div id="ochiq-xonalar" style="display:grid;gap:8px"><span style="color:#76746e;font-size:13px">${T("Qidirilmoqda...")}</span></div>
         </div>
       </div>
     </div>
@@ -174,12 +177,13 @@ function onlaynKirishHub() {
   kInp.addEventListener("input", () => { kInp.value = kodTozala(kInp.value); });
   const join = (kod) => {
     const ism = ismTozala(iInp.value);
-    if (kod.length !== KOD_UZUNLIGI) { alertYoz("Kod 4 ta harfdan iborat"); return; }
-    if (!ism) { alertYoz("Ismingizni yozing"); iInp.focus(); return; }
+    if (kod.length !== KOD_UZUNLIGI) { alertYoz(T("Kod 4 ta harfdan iborat")); return; }
+    if (!ism) { alertYoz(T("Ismingizni yozing")); iInp.focus(); return; }
     saqla("topqir-onlayn-ism", ism);
     xonagaKir(kod, ism);
   };
   document.getElementById("k-kir").addEventListener("click", () => join(kodTozala(kInp.value)));
+  tilTanlagichUla(() => { const yopiladi = onlaynHolat?.lobbi; if (yopiladi) yopiladi.yop(); onlaynKirishHub(); });
 
   // Watch lobby
   onlaynHolat = { rol: "kuzatuvchi", taymerlar: [] };
@@ -192,10 +196,10 @@ function onlaynKirishHub() {
       box.innerHTML = rooms.length
         ? rooms.map((x) => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:#22201c">
-            <div><b class="mono" style="color:var(--color-yellow)">${h(x.kod)}</b> · ${h(x.ism)} <span style="color:#8c8882;font-size:12px">(${x.soni || 1} kishi)</span></div>
-            <button type="button" class="hf-pill-btn" data-lkod="${h(x.kod)}" style="background:#ece7dd;color:#151515;border:0">Kirish</button>
+            <div><b class="mono" style="color:var(--color-yellow)">${h(x.kod)}</b> · ${h(x.ism)} <span style="color:#8c8882;font-size:12px">(${T("{n} kishi", { n: x.soni || 1 })})</span></div>
+            <button type="button" class="hf-pill-btn" data-lkod="${h(x.kod)}" style="background:#ece7dd;color:#151515;border:0">${T("Kirish")}</button>
           </div>`).join("")
-        : `<span style="color:#76746e;font-size:13px">Hozircha ochiq xona yoʻq.</span>`;
+        : `<span style="color:#76746e;font-size:13px">${T("Hozircha ochiq xona yoʻq.")}</span>`;
       box.querySelectorAll("[data-lkod]").forEach((b) => b.addEventListener("click", () => join(b.dataset.lkod)));
     },
   }).then((ch) => {
@@ -209,38 +213,39 @@ function havoladanKirish(kod) {
   onlaynChiq();
   const toza = kodTozala(kod);
   if (toza.length !== KOD_UZUNLIGI) {
-    boshQism({ aside: "Xona", backHref: "#/" });
+    boshQism({ aside: T("Xona"), backHref: "#/" });
     sahifa(`
       <div class="hf-room-stage" style="--glow:var(--color-rose)">
         <div class="hf-room-card center">
           <div style="font-size:48px">🔍</div>
-          <h2>Havola notoʻgʻri</h2>
-          <p style="color:#aca8a0">Xona kodi 4 ta harfdan iborat boʻlishi kerak.</p>
-          <a class="hf-btn hf-btn-primary" href="#/onlayn" style="background:#ece7dd;color:#151515">Onlayn boʻlimga</a>
+          <h2>${T("Havola notoʻgʻri")}</h2>
+          <p style="color:#aca8a0">${T("Xona kodi 4 ta harfdan iborat boʻlishi kerak.")}</p>
+          <a class="hf-btn hf-btn-primary" href="#/onlayn" style="background:#ece7dd;color:#151515">${T("Onlayn boʻlimga")}</a>
         </div>
       </div>`);
     return;
   }
 
-  boshQism({ aside: `Xona ${toza}`, backHref: "#/" });
+  boshQism({ aside: T("Xona {kod}", { kod: toza }), backHref: "#/" });
   const ism = ol("topqir-onlayn-ism", "");
   const myGlow = seatColor(menIdsi());
 
   sahifa(`
     <div class="hf-room-stage" style="--glow:${myGlow}">
       <div class="hf-room-card center">
-        <div style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#aca8a0">Xona kodi</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#aca8a0">${T("Xona kodi")}</div>
         <div class="hf-room-code-big">${toza}</div>
-        <p style="color:#aca8a0;margin:8px 0 20px;font-size:14px">Har kim oʻz telefonida javob beradi — eng tez va toʻgʻri topgan gʻolib.</p>
+        <p style="color:#aca8a0;margin:8px 0 20px;font-size:14px">${T("Har kim oʻz telefonida javob beradi — eng tez va toʻgʻri topgan gʻolib.")}</p>
         <div style="text-align:left">
-          <label style="display:block;font-size:12px;font-weight:800;color:#aca8a0;margin-bottom:6px">ISMINGIZ</label>
-          <input class="hf-room-input" id="h-ism" maxlength="16" value="${h(ism)}" placeholder="Masalan, Madina" />
+          <label style="display:block;font-size:12px;font-weight:800;color:#aca8a0;margin-bottom:6px">${T("Ismingiz").toUpperCase()}</label>
+          <input class="hf-room-input" id="h-ism" maxlength="16" value="${h(ism)}" placeholder="${T("Masalan, Madina")}" />
         </div>
+        ${tilTanlagichHtml()}
         <div style="margin-top:16px">
-          <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="h-kir" style="background:#ece7dd;color:#151515">Xonaga kirish →</button>
+          <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="h-kir" style="background:#ece7dd;color:#151515">${T("Xonaga kirish →")}</button>
         </div>
         <div style="margin-top:14px">
-          <button type="button" class="hf-sub-link" id="h-own" style="color:#aca8a0">Yoki yangi xona ochish</button>
+          <button type="button" class="hf-sub-link" id="h-own" style="color:#aca8a0">${T("Yoki yangi xona ochish")}</button>
         </div>
       </div>
     </div>
@@ -248,9 +253,10 @@ function havoladanKirish(kod) {
 
   const inp = document.getElementById("h-ism");
   inp.focus();
+  tilTanlagichUla(() => havoladanKirish(kod));
   const submit = () => {
     const kIsm = ismTozala(inp.value);
-    if (!kIsm) { alertYoz("Ismingizni kiriting"); return; }
+    if (!kIsm) { alertYoz(T("Ismingizni kiriting")); return; }
     saqla("topqir-onlayn-ism", kIsm);
     xonagaKir(toza, kIsm);
   };
@@ -262,7 +268,7 @@ function havoladanKirish(kod) {
 /* ---------- Host Flow ---------- */
 async function xonaOch({ ism, soni, vaqt, ochiq, katlar = [] }) {
   onlaynChiq();
-  boshQism({ aside: "Xona", backHref: "#/onlayn" });
+  boshQism({ aside: T("Xona"), backHref: "#/onlayn" });
   const id = menIdsi();
   const kod = yangiKod();
   const men = { id, ism, rol: "boshlovchi" };
@@ -288,14 +294,15 @@ async function xonaOch({ ism, soni, vaqt, ochiq, katlar = [] }) {
   };
   const holat = onlaynHolat;
 
-  sahifa(`<div class="hf-room-stage"><div class="hf-room-card center"><h2>Xona ochilmoqda...</h2></div></div>`);
+  sahifa(`<div class="hf-room-stage"><div class="hf-room-card center"><h2>${T("Xona ochilmoqda...")}</h2></div></div>`);
   try {
+    await tilYukla();
     holat.kanal = await kanalgaUlan(`xona:${kod}`, men, {
       xabar: (p) => { if (onlaynHolat === holat) boshlovchiXabar(p); },
       odamlar: (r) => { if (onlaynHolat === holat) boshlovchiOdamlar(r); },
     });
   } catch {
-    sahifa(`<div class="hf-room-stage"><div class="hf-room-card center"><h2>Ulanib boʻlmadi</h2><a class="hf-btn hf-btn-primary" href="#/onlayn" style="background:#ece7dd;color:#151515">Orqaga</a></div></div>`);
+    sahifa(`<div class="hf-room-stage"><div class="hf-room-card center"><h2>${T("Ulanib boʻlmadi")}</h2><a class="hf-btn hf-btn-primary" href="#/onlayn" style="background:#ece7dd;color:#151515">${T("Orqaga")}</a></div></div>`);
     return;
   }
   if (onlaynHolat !== holat) return;
@@ -341,7 +348,7 @@ function boshlovchiXabar(p) {
     const ball = s.variantlar[p.v] === s.togri ? 100 + Math.round(900 * (qolgan / x.vaqt)) : 0;
     x.javoblar[p.id] = ball;
     const izoh = document.getElementById("o-izoh");
-    if (izoh) izoh.textContent = `Javob berdi: ${Object.keys(x.javoblar).length} / ${x.odamlar.length}`;
+    if (izoh) izoh.textContent = T("Javob berdi: {n} / {m}", { n: Object.keys(x.javoblar).length, m: x.odamlar.length });
     if (x.odamlar.every((o) => x.javoblar[o.id] !== undefined)) hostRoundEnd();
   }
 }
@@ -349,24 +356,24 @@ function boshlovchiXabar(p) {
 function kutishEkrani() {
   const x = onlaynHolat;
   const havola = xonaHavolasi(x.kod);
-  boshQism({ aside: `Xona ${x.kod}`, backHref: "#/onlayn" });
+  boshQism({ aside: T("Xona {kod}", { kod: x.kod }), backHref: "#/onlayn" });
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-sky)">
       <div class="hf-room-card center">
-        <div style="font-size:12px;font-weight:800;letter-spacing:.1em;color:#aca8a0">XONA KODI</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:.1em;color:#aca8a0">${T("Xona kodi").toUpperCase()}</div>
         <div class="hf-room-code-big">${x.kod}</div>
         <div class="hf-qr-box" id="qr"></div>
         <div style="font-size:12px;color:#8c8882;word-break:break-all;margin-bottom:10px">${h(havola)}</div>
-        <button type="button" class="hf-pill-btn" id="nusxa" style="background:#262420;color:#ece7dd;border-color:#ffffff24">Havolani nusxalash</button>
-        <div style="margin:18px 0 8px;font-size:14px;font-weight:800;color:#aca8a0">Oʻyinchilar (<span id="soni">1</span>/${MAKS_OYINCHI})</div>
+        <button type="button" class="hf-pill-btn" id="nusxa" style="background:#262420;color:#ece7dd;border-color:#ffffff24">${T("Havolani nusxalash")}</button>
+        <div style="margin:18px 0 8px;font-size:14px;font-weight:800;color:#aca8a0">${T("Oʻyinchilar")} (<span id="soni">1</span>/${MAKS_OYINCHI})</div>
         <div id="royxat" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:18px"></div>
-        <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="boshla" style="background:#ece7dd;color:#151515">Boshlash</button>
+        <button type="button" class="hf-btn hf-btn-primary hf-btn-block" id="boshla" style="background:#ece7dd;color:#151515">${T("Boshlash")}</button>
       </div>
     </div>
   `);
   qrChiz("qr", havola, 148);
   document.getElementById("nusxa").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(havola); alertYoz("Havola nusxalandi"); } catch { alertYoz("Kodni yuboring: " + x.kod); }
+    try { await navigator.clipboard.writeText(havola); alertYoz(T("Havola nusxalandi")); } catch { alertYoz(T("Kodni yuboring: {kod}", { kod: x.kod })); }
   });
   document.getElementById("boshla").addEventListener("click", () => {
     x.savollar = onlaynSavollarYig(x.soni, x.katlar);
@@ -385,7 +392,7 @@ function kutishRoyxatiniYangila() {
   document.getElementById("soni").textContent = x.odamlar.length;
   const b = document.getElementById("boshla");
   b.disabled = x.odamlar.length < 1;
-  b.textContent = x.odamlar.length < 2 ? "Oʻyinni boshlash (1 kishi bilan ham boʻladi)" : "Oʻyinni boshlash →";
+  b.textContent = T(x.odamlar.length < 2 ? "Oʻyinni boshlash (1 kishi bilan ham boʻladi)" : "Oʻyinni boshlash →");
 }
 
 function savolniYubor() {
@@ -446,20 +453,21 @@ function hostRoundEnd() {
 /* ---------- Player Flow ---------- */
 async function xonagaKir(kod, ism) {
   onlaynChiq();
-  boshQism({ aside: `Xona ${kod}`, backHref: "#/" });
+  boshQism({ aside: T("Xona {kod}", { kod }), backHref: "#/" });
   const id = menIdsi();
   const men = { id, ism, rol: "oyinchi" };
   onlaynHolat = { rol: "oyinchi", kod, men, taymerlar: [], xonaTopildi: false, i: -1, bosqich: "ulanmoqda" };
   const holat = onlaynHolat;
 
-  sahifa(`<div class="hf-room-stage" style="--glow:${seatColor(id)}"><div class="hf-room-card center"><h2>${kod} xonasiga ulanilmoqda...</h2><p style="color:#aca8a0">Boshlovchi bilan aloqa oʻrnatilmoqda.</p></div></div>`);
+  sahifa(`<div class="hf-room-stage" style="--glow:${seatColor(id)}"><div class="hf-room-card center"><h2>${T("{kod} xonasiga ulanilmoqda...", { kod })}</h2><p style="color:#aca8a0">${T("Boshlovchi bilan aloqa oʻrnatilmoqda.")}</p></div></div>`);
 
   try {
+    await tilYukla();
     holat.kanal = await kanalgaUlan(`xona:${kod}`, men, {
       xabar: (p) => { if (onlaynHolat === holat) oyinchiXabar(p); },
     });
   } catch {
-    sahifa(`<div class="hf-room-stage"><div class="hf-room-card center"><h2>Ulanib boʻlmadi</h2><a class="hf-btn hf-btn-primary" href="#/onlayn" style="background:#ece7dd;color:#151515">Orqaga</a></div></div>`);
+    sahifa(`<div class="hf-room-stage"><div class="hf-room-card center"><h2>${T("Ulanib boʻlmadi")}</h2><a class="hf-btn hf-btn-primary" href="#/onlayn" style="background:#ece7dd;color:#151515">${T("Orqaga")}</a></div></div>`);
     return;
   }
   if (onlaynHolat !== holat) return;
@@ -471,11 +479,11 @@ async function xonagaKir(kod, ism) {
         <div class="hf-room-stage" style="--glow:var(--color-amber)">
           <div class="hf-room-card center">
             <div style="font-size:44px">⏳</div>
-            <h2>${kod} xonasi kutilmoqda</h2>
-            <p style="color:#aca8a0">Hali boshlovchi topilmadi. Agar xona ochilmagan boʻlsa, kodni tekshiring yoki yangi xona oching.</p>
+            <h2>${T("{kod} xonasi kutilmoqda", { kod })}</h2>
+            <p style="color:#aca8a0">${T("Hali boshlovchi topilmadi. Agar xona ochilmagan boʻlsa, kodni tekshiring yoki yangi xona oching.")}</p>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
-              <button type="button" class="hf-btn hf-btn-primary" id="retry-salom" style="background:#ece7dd;color:#151515">Qayta ulanish</button>
-              <a class="hf-btn hf-btn-ghost" href="#/onlayn" style="background:#262420;color:#ece7dd;border-color:#ffffff22">Xona ochish</a>
+              <button type="button" class="hf-btn hf-btn-primary" id="retry-salom" style="background:#ece7dd;color:#151515">${T("Qayta ulanish")}</button>
+              <a class="hf-btn hf-btn-ghost" href="#/onlayn" style="background:#262420;color:#ece7dd;border-color:#ffffff22">${T("Xona ochish")}</a>
             </div>
           </div>
         </div>`);
@@ -489,7 +497,7 @@ function oyinchiXabar(p) {
   if (!x || !p) return;
   x.xonaTopildi = true;
   if (p.tur === "xona" && p.bosqich === "kutish") {
-    sahifa(`<div class="hf-room-stage" style="--glow:${seatColor(x.men.id)}"><div class="hf-room-card center"><div style="font-size:48px">✅</div><h2>Xonadasiz!</h2><p style="color:#aca8a0">Boshlovchi oʻyinni boshlashini kuting...</p></div></div>`);
+    sahifa(`<div class="hf-room-stage" style="--glow:${seatColor(x.men.id)}"><div class="hf-room-card center"><div style="font-size:48px">✅</div><h2>${T("Xonadasiz!")}</h2><p style="color:#aca8a0">${T("Boshlovchi oʻyinni boshlashini kuting...")}</p></div></div>`);
   }
   if (p.tur === "savol" && p.i !== x.i) {
     x.i = p.i;
@@ -508,6 +516,7 @@ function oyinchiXabar(p) {
 /* ---------- Shared Online Views ---------- */
 function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick, jamiVaqt = vaqt, extra = null) {
   onlineSoatTozala();
+  if (onlaynHolat) onlaynHolat.oxirgiSavol = matn;
   const totalSec = Math.max(1, Number(jamiVaqt) || Number(vaqt) || 20);
   const startRem = Math.max(0, Number(vaqt) || totalSec);
   const mediaHtml = extra?.flag
@@ -519,16 +528,16 @@ function renderOnlineQuestion(i, jami, matn, variantlar, kat, vaqt, onPick, jami
     <div class="hf-room-stage" style="--glow:var(--color-sky)">
       <div class="hf-room-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="mono" style="font-size:13px;color:#aca8a0">${i + 1} / ${jami}${kat ? ` · ${h(kat)}` : ""}</span>
+          <span class="mono" style="font-size:13px;color:#aca8a0">${i + 1} / ${jami}${kat ? ` · ${h(bolimTarjima(kat))}` : ""}</span>
           <span class="mono" id="o-soat" style="font-size:20px;font-weight:700;color:var(--color-yellow)">${Math.ceil(startRem)}</span>
         </div>
         <div class="hf-timer-track"><div class="hf-timer-fill" id="o-chiziq" style="width:${(startRem / totalSec) * 100}%"></div></div>
         ${mediaHtml}
-        <h2 style="margin:18px 0 4px;font-size:clamp(20px,3vw,26px);line-height:1.25">${h(matn)}</h2>
+        <h2 style="margin:18px 0 4px;font-size:clamp(20px,3vw,26px);line-height:1.25">${h(savolTarjima(matn))}</h2>
         <div class="hf-opt-grid">
-          ${variantlar.map((v, vi) => `<button type="button" class="hf-opt-btn" data-ov="${vi}">${h(v)}</button>`).join("")}
+          ${variantlar.map((v, vi) => `<button type="button" class="hf-opt-btn" data-ov="${vi}">${h(variantTarjima(v, matn))}</button>`).join("")}
         </div>
-        <p class="center" id="o-izoh" style="color:#8c8882;font-size:13px;margin:14px 0 0">Tezroq toʻgʻri bosing!</p>
+        <p class="center" id="o-izoh" style="color:#8c8882;font-size:13px;margin:14px 0 0">${T("Tezroq toʻgʻri bosing!")}</p>
       </div>
     </div>
   `);
@@ -565,8 +574,8 @@ function renderOnlineResult(togri, ball, jadval, menId) {
     <div class="hf-room-stage" style="--glow:${ok ? "var(--color-green)" : "var(--color-rose)"}">
       <div class="hf-room-card center">
         <div style="font-size:44px">${ok ? "✅" : "❌"}</div>
-        <h2 style="margin:6px 0">${ok ? `+${ball} ochko!` : "Bu safar boʻlmadi"}</h2>
-        <p style="color:#aca8a0">Toʻgʻri javob: <b style="color:var(--color-green)">${h(togri)}</b></p>
+        <h2 style="margin:6px 0">${ok ? T("+{n} ochko!", { n: ball }) : T("Bu safar boʻlmadi")}</h2>
+        <p style="color:#aca8a0">${T("Toʻgʻri javob:")} <b style="color:var(--color-green)">${h(variantTarjima(togri, onlaynHolat?.oxirgiSavol))}</b></p>
         <div style="display:grid;gap:6px;margin-top:14px;text-align:left">
           ${jadval.slice(0, 6).map((o, idx) => `
             <div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:${o.id === menId ? "rgb(47 123 255 / .22)" : "#22201c"}">
@@ -585,7 +594,7 @@ function showOnlinePodium(jadval, menId) {
   sahifa(`
     <div class="hf-room-stage" style="--glow:var(--color-yellow)">
       <div class="hf-room-card center">
-        <h1 style="margin:0 0 12px">Oʻyin tugadi! 🎉</h1>
+        <h1 style="margin:0 0 12px">${T("Oʻyin tugadi! 🎉")}</h1>
         <div class="hf-podium">
           ${jadval.slice(0, 3).map((o, i) => `
             <div class="hf-pod p${i}">
@@ -594,7 +603,7 @@ function showOnlinePodium(jadval, menId) {
               <div class="mono" style="color:var(--color-yellow)">${o.ochko}</div>
             </div>`).join("")}
         </div>
-        <a class="hf-btn hf-btn-primary hf-btn-block" href="#/onlayn" style="background:#ece7dd;color:#151515">Yana oʻynash →</a>
+        <a class="hf-btn hf-btn-primary hf-btn-block" href="#/onlayn" style="background:#ece7dd;color:#151515">${T("Yana oʻynash →")}</a>
       </div>
     </div>
   `);
