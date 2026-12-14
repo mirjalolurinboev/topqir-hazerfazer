@@ -15,7 +15,7 @@ const KR_YUMSHOQ = [
   ["intervyu", "интервью"], ["premyer", "премьер"], ["rolik", "ролик"], ["vals", "вальс"],
   ["medal", "медаль"], ["rol", "роль"], ["model", "модель"], ["avtomobil", "автомобиль"],
   ["festival", "фестиваль"], ["spektakl", "спектакль"], ["portfel", "портфель"], ["parol", "пароль"],
-  ["nol", "ноль"], ["noyer", "нойер"], ["sevilya", "севилья"], ["tortilya", "тортилья"], ["paelya", "паэлья"], ["vilya", "вилья"], ["ilya", "илья"], ["aprel", "апрель"], ["iyun", "июнь"], ["iyul", "июль"], ["yanvar", "январь"],
+  ["nol", "ноль"], ["inyeksiya", "инъекция"], ["noyer", "нойер"], ["sevilya", "севилья"], ["tortilya", "тортилья"], ["paelya", "паэлья"], ["vilya", "вилья"], ["ilya", "илья"], ["aprel", "апрель"], ["iyun", "июнь"], ["iyul", "июль"], ["yanvar", "январь"],
   ["fevral", "февраль"], ["sentabr", "сентябрь"], ["oktabr", "октябрь"], ["noyabr", "ноябрь"], ["dekabr", "декабрь"],
 ];
 /* "ts" → "ц" boʻladigan oʻzlashmalar (qolgan hollarda ts — тс: ketsa, butsa emas, Potter soʻzlari kabi) */
@@ -146,7 +146,7 @@ let ruYuklash = null;
 function tilYukla() {
   if (joriyTil() !== "ru" || window.ONLAYN_RU) return Promise.resolve();
   if (!ruYuklash) {
-    ruYuklash = skriptYukla("data/ru/onlayn-ru.js?v=20261214a").catch(() => { ruYuklash = null; });
+    ruYuklash = skriptYukla("data/ru/onlayn-ru.js?v=20261214c").catch(() => { ruYuklash = null; });
   }
   return ruYuklash;
 }
