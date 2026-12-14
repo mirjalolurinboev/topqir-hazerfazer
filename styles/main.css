@@ -1476,3 +1476,11 @@ img, svg { display: block; max-width: 100%; }
 .muted { color: var(--text-secondary); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .center { text-align: center; }
+
+/* Tor telefonda o'ngdagi tugmalar qirqilmasin (ruscha «Назад» uzunroq) */
+@media (max-width: 420px) {
+  .hf-header, .hf-header-group { gap: 8px; }
+  .hf-header-group:last-child { flex: none; }
+  .hf-icon-btn { width: 36px; height: 36px; }
+  .hf-pill-btn { padding: 0 10px; }
+}
