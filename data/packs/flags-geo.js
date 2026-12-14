@@ -375,7 +375,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Dunyodagi eng katta marjon rifi tizimi — Katta Toʻsiq rifi qaysi davlat qirgʻoqlarida?", "Avstraliyada", ["Indoneziyada", "Filippinda", "Meksikada"], 1],
     ["Orol davlatlar orasida eng koʻp oroldan (17 mingdan ortiq) tashkil topgan mamlakat qaysi?", "Indoneziya", ["Filippin", "Yaponiya", "Maldiv orollari"], 1],
     ["Sohil chizigʻi uzunligi boʻyicha dunyoda birinchi oʻrinda turadigan davlat qaysi?", "Kanada", ["Rossiya", "Indoneziya", "Avstraliya"], 1],
-    ["Quruqlikdagi eng yirik yirtqich hayvon qaysi (ayiqlar orasida ham)?", "Oq ayiq", ["Amur yoʻlbarsi", "Afrika sheri", "Kodiak ayigʻi"], 1],
+    ["Quruqlikdagi eng yirik yirtqich hayvon qaysi?", "Oq ayiq", ["Amur yoʻlbarsi", "Afrika sheri", "Kodiak ayigʻi"], 1],
     ["Dunyodagi eng katta seriyali yoʻlovchi samolyoti (ikki qavatli toʻliq korpusli) qaysi?", "Airbus A380", ["Boeing 747", "Boeing 777X", "Airbus A350"], 1],
     ["Quruqlikda eng koʻp davlat (14 tadan) bilan chegaradosh ikki mamlakat qaysilar?", "Xitoy va Rossiya", ["Braziliya va Germaniya", "Hindiston va Fransiya", "AQSH va Qozogʻiston"], 1],
     ["Ikki davlat oʻrtasidagi dunyodagi eng uzun quruqlik chegarasi (8891 km) qaysi davlatlar orasida?", "AQSH va Kanada", ["Rossiya va Qozogʻiston", "Argentina va Chili", "Xitoy va Mongoliya"], 1],
