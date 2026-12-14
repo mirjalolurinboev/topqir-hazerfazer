@@ -86,7 +86,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Zarafshon daryosi nomining fors-tojik tilidan tarjimasi qanday maʼno beradi?", "«Oltin sochuvchi»", ["«Moviy suv»", "«Tez oqar»", "«Togʻ bulogʻi»"], 3],
     ["Oʻzbekistonda umumxalq xayriya va tozalik kuni sifatida oʻtkaziladigan anʼanaviy tadbir nima deyiladi?", "Hashar", ["Sayil", "Kelin salom", "Yor-yor"], 3],
     ["Xorazmning mashhur «Lazgi» raqsi nechanchi yilda YuNESKOning Nomoddiy madaniy meros roʻyxatiga kiritilgan?", "2019-yilda", ["2008-yilda", "2012-yilda", "2023-yilda"], 3],
-    ["Mustaqil Oʻzbekistonning Olimpiada oʻyinlaridagi ilk oltin medalini (1994-yil Qishki Olimpiada) qaysi sportchi qoʻlga kiritgan?", "Lina Cheryazova", ["Muhammadqodir Abdullayev", "Artur Taymazov", "Ruslan Nurudinov"], 3],
+    ["Mustaqil Oʻzbekistonning Olimpiada oʻyinlaridagi ilk oltin medalini qaysi sportchi qoʻlga kiritgan?", "Lina Cheryazova", ["Muhammadqodir Abdullayev", "Artur Taymazov", "Ruslan Nurudinov"], 3],
   ];
 
   /* 2. TARIX (tarix) — 78 ta yangi savol (26 tadan d=1,2,3) */
@@ -334,7 +334,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Yapon oshxonasining «Miso» pastasi qaysi mahsulotni bijgʻitish orqali tayyorlanadi?", "Soya loviyasini", ["Bugʻdoy unini", "Qizil loviyani", "Dengiz oʻtini"], 3],
     ["Oʻzbek dasturxonida yozda yaxna qovun koʻpincha nima bilan birga yeyilishi urf boʻlgan?", "Issiq non bilan", ["Shokolad bilan", "Limon choy bilan", "Shoʻrva bilan"], 3],
     ["Italiyaning yashil «Pesto» sousining klassik tarkibi nimalardan iborat?", "Rayhon, kedr yongʻogʻi, sarimsoq, parmezan va zaytun moyi", ["Qizil pomidor, oq shakar, olma sirkasi va qora murch", "Quyuq qaymoq, tuxum sarigʻi, sariyogʻ va oq qalampir", "Pishgan avokado, laym sharbati, yangi kinza va qizil piyoz"], 3],
-    ["Rim usulidagi klassik «Karbonara» pastasida (qaymoqsiz) sous nimadan hosil qilinadi?", "Tuxum sarigʻi, Pekorino pishlogʻi, goʻsht yogʻi va murchdan", ["Quyuq qaymoq, qovurilgan tovuq goʻshti va oq qoʻziqorindan", "Ezilgan pomidor, qovurilgan piyoz va konservalangan baliqdan", "Yashil pesto sousi, maydalangan bodom va limon sharbatidan"], 3],
+    ["Rim usulidagi klassik «Karbonara» pastasida sous nimadan hosil qilinadi?", "Tuxum sarigʻi, Pekorino pishlogʻi, goʻsht yogʻi va murchdan", ["Quyuq qaymoq, qovurilgan tovuq goʻshti va oq qoʻziqorindan", "Ezilgan pomidor, qovurilgan piyoz va konservalangan baliqdan", "Yashil pesto sousi, maydalangan bodom va limon sharbatidan"], 3],
     ["Qazi pishirayotganda qozonda qaynab yorilib ketmasligi uchun uy bekalari va oshpazlar nima qilishadi?", "Qazini bir necha joyidan igna bilan teshadilar", ["Qaynab turgan qozonga bir piyola shakar soladilar", "Qazini suv oʻrniga muzdek sutda uzoq qaynatadilar", "Qazini pishirishdan oldin yogʻochga bogʻlaydilar"], 3],
     ["«Lyulya kabob» oddiy boʻlak goʻsht shashlikdan tayyorlanishi jihatidan qanday farq qiladi?", "Goʻsht qiymalanib, sixga yopishtirib qoʻrada pishiriladi", ["Yirik goʻsht boʻlaklari faqat mantiqasqonda bugʻda pishiriladi", "Goʻsht boʻlaklari chuqur qozonda koʻp yogʻda qovuriladi", "Mol goʻshti oʻrniga faqat daryo baligʻidan tayyorlanadi"], 3],
     ["Turkiya mantisi oʻzbek mantisidan nimasi bilan keskin farq qiladi?", "Mayda tugilib suvda qaynatiladi, qatiq va sarimsoqli yogʻ quyiladi", ["Yirik tugilib issiq tandir devoriga yopib qarsildoq qilib pishiriladi", "Ichiga meva murabbosi solinib shirinlik sifatida choy bilan tortiladi", "Yogʻda qovurilib ustiga shakar upasi va suyuq asal quyib tortiladi"], 3],
@@ -430,7 +430,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Qurʼoni karimda «Qadr kechasi» qancha vaqtdan yaxshiroq ekani bayon qilingan?", "Ming oydan", ["Yuz kundan", "Oʻn yildan", "Qirq kundan"], 3],
     ["Muso alayhissalomning qoʻllaridagi aso moʻjiza bilan nimaga aylangan?", "Ilonga", ["Daraxtga", "Oltinga", "Qushga"], 3],
     ["Toshkent shahrida Oʻzbekiston Musulmonlari idorasi joylashgan mashhur tarixiy majmua qanday nomlanadi?", "Hazrati Imom", ["Chorsu", "Koʻkaldosh", "Minor"], 3],
-    ["Islom qamariy taqvimining oʻn ikkinchi — oxirgi oyi qaysi (undagi 10-kun Qurbon hayitidir)?", "Zulhijja", ["Muharram", "Shaʼbon", "Safar"], 3],
+    ["Islom qamariy taqvimining oʻn ikkinchi — oxirgi oyi qaysi?", "Zulhijja", ["Muharram", "Shaʼbon", "Safar"], 3],
     ["Ramazon oyida masjidlarda Qurʼoni karimni boshidan oxirigacha toʻliq oʻqib tugatish marosimi nima deyiladi?", "Xatmi Qurʼon", ["Tavof", "Eʼtikof", "Mavlid"], 3],
     ["Paygʻambarimiz Muhammad (s.a.v.) va Abu Bakr (r.a.) hijrat safarida 3 kecha yashiringan gʻor qaysi?", "Savr gʻori", ["Hiro gʻori", "Uhud gʻori", "Kahf gʻori"], 3],
     ["Hijriy qamariy taqvim hisobining boshlanishi qaysi xalifa davrida rasman joriy etilgan?", "Umar ibn Xattob", ["Abu Bakr Siddiq", "Usmon ibn Affon", "Ali ibn Abu Tolib"], 3],
@@ -503,7 +503,7 @@ window.TOPQIR_PACKS = window.TOPQIR_PACKS || {};
     ["Vilgelm Rentgen tomonidan X-nurlari (rentgen nurlari)ning kashf etilishi nechanchi yilda sodir boʻlgan?", "1895", ["1885", "1901", "1912"], 2],
     ["Aka-uka Lyumyerlar tomonidan Parijda birinchi ommaviy kinoseans namoyishi nechanchi yilda sodir boʻlgan?", "1895", ["1886", "1902", "1908"], 2],
     ["Gulyelmo Markoni tomonidan birinchi transatlantik radiosignal yuborilishi nechanchi yilda sodir boʻlgan?", "1901", ["1895", "1908", "1914"], 2],
-    ["XXII Yozgi Olimpiya oʻyinlari (Moskva Olimpiadasi) nechanchi yilda sodir boʻlgan?", "1980", ["1976", "1984", "1988"], 2],
+    ["XXII Yozgi Olimpiya oʻyinlari nechanchi yilda sodir boʻlgan?", "1980", ["1976", "1984", "1988"], 2],
     ["Qoʻqonda Turkiston Muxtoriyatining eʼlon qilinishi nechanchi yilda sodir boʻlgan?", "1917", ["1915", "1919", "1922"], 2],
     ["Oʻzbekiston SSRning tashkil topishi nechanchi yilda sodir boʻlgan?", "1924", ["1917", "1920", "1936"], 2],
     ["Oʻzbekistonning Mustaqil Davlatlar Hamdoʻstligi (MDH)ga qoʻshilishi nechanchi yilda sodir boʻlgan?", "1991", ["1990", "1993", "1995"], 2],
