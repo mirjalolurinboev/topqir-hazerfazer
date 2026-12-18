@@ -80,6 +80,29 @@ function boshSahifa() {
         </section>
       </div>
 
+      <!-- Tabletop & X-O Strip -->
+      <a class="hf-today-bar hf-stol-bar" href="#/stol">
+        <div class="hf-today-left">
+          <div class="hf-stol-leaf">
+            <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+              <path d="M7 7l10 10M17 7L7 17" stroke="#2f7bff" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="25" cy="24" r="5" fill="none" stroke="#ff2d55" stroke-width="3.2"/>
+              <polygon points="26,6 31,14 21,14" fill="none" stroke="#00e676" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3>X-O va Stol oʻyinlari</h3>
+            <p>6 ta oʻyin · 2–3 kishi · birga-bir, jamoaviy va onlayn</p>
+          </div>
+        </div>
+        <div class="hf-today-right">
+          <div class="hf-today-minis hf-stol-minis">
+            ${(typeof STOL_GAMES !== "undefined" ? STOL_GAMES : []).map((g) => `<div class="hf-today-mini" style="background:${g.color}">${typeof stolHomeMiniSvg === "function" ? stolHomeMiniSvg(g.id) : ""}</div>`).join("")}
+          </div>
+          <span class="hf-icon-btn" style="background:var(--color-ink);color:var(--ink-on-ink);border:0">→</span>
+        </div>
+      </a>
+
       <!-- Today's Challenges Strip -->
       <a class="hf-today-bar" href="#/bugun">
         <div class="hf-today-left">
@@ -101,6 +124,7 @@ function boshSahifa() {
       <div class="hf-bonus-strip">
         <span class="muted" style="font-size:13px;font-weight:800">Qoʻshimcha oʻzbekcha rejimlar:</span>
         <div class="hf-bonus-links">
+          <a class="hf-pill-btn" href="#/stol/xo">✕○ X-Nolik (2–3 kishi)</a>
           <a class="hf-pill-btn" href="#/kino">🎬 Kino jangi</a>
           <a class="hf-pill-btn" href="#/duel">⚔️ Ikki kishilik duel</a>
         </div>
@@ -127,9 +151,14 @@ function boshSahifa() {
 }
 
 function roomCodeDialog(kind) {
+  const title = kind === "ziyofat"
+    ? "Ziyofat xonasiga kirish"
+    : kind === "stol"
+      ? "Stol oʻyini xonasiga kirish"
+      : "Xona kodi bilan kirish";
   const scrim = modalOch(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <h2 style="margin:0;font-size:22px;font-weight:900">${kind === "ziyofat" ? "Ziyofat xonasiga kirish" : "Xona kodi bilan kirish"}</h2>
+      <h2 style="margin:0;font-size:22px;font-weight:900">${title}</h2>
       <button type="button" class="hf-icon-btn" id="m-close">✕</button>
     </div>
     <p class="muted" style="margin-top:0">Doʻstingiz yuborgan 4 harfli xona kodini kiriting.</p>
@@ -147,7 +176,7 @@ function roomCodeDialog(kind) {
     const kod = inp.value.trim();
     if (kod.length !== 4) { alertYoz("Kod 4 ta harfdan iborat boʻlishi kerak"); return; }
     modalYop();
-    location.hash = `#/k/${kod}`;
+    location.hash = kind === "stol" ? `#/st/${kod}` : `#/k/${kod}`;
   };
   scrim.querySelector("#m-go").addEventListener("click", submit);
   inp.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });

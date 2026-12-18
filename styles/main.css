@@ -90,8 +90,9 @@ img, svg { display: block; max-width: 100%; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   padding: clamp(12px, 2.2vh, 22px) var(--page-gutter) 12px;
+  width: 100%;
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -101,10 +102,17 @@ img, svg { display: block; max-width: 100%; }
   gap: 10px;
   min-width: 0;
 }
+.hf-header-group:first-child {
+  flex: 1;
+}
+.hf-header-group:last-child {
+  flex: none;
+}
 .hf-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  flex: none;
   font-weight: var(--weight-black);
   font-size: clamp(20px, 3vh, 28px);
   letter-spacing: -0.03em;
@@ -127,8 +135,10 @@ img, svg { display: block; max-width: 100%; }
   background: rgb(255 196 0 / 0.1);
 }
 .hf-page-title-aside {
+  flex: 1;
+  min-width: 0;
   font-weight: var(--weight-black);
-  font-size: clamp(16px, 2.2vh, 21px);
+  font-size: clamp(15px, 2.2vh, 21px);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;

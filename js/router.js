@@ -11,12 +11,14 @@ const YOLLAR = {
   "bugun": bugunRoyxat,
   "kino": kinoKirish,
   "duel": duelSozlash,
+  "stol": stolRoyxat,
 };
 
 function yonaltir() {
   tozala();
   modalYop();
   if (typeof onlaynChiq === "function") onlaynChiq();
+  if (typeof stolChiq === "function") stolChiq();
 
   const yol = location.hash.replace(/^#\/?/, "").replace(/\/+$/, "");
   if (Object.prototype.hasOwnProperty.call(YOLLAR, yol)) {
@@ -27,6 +29,8 @@ function yonaltir() {
   if (yol.startsWith("ziyofat/")) { ziyofatOyinOch(yol.slice(8)); return; }
   if (yol.startsWith("k/")) { havoladanKirish(yol.slice(2)); return; }
   if (yol.startsWith("kk/")) { kinoHavoladan(yol.slice(3)); return; }
+  if (yol.startsWith("stol/")) { stolOyinSahifa(yol.slice(5)); return; }
+  if (yol.startsWith("st/")) { stolXonagaKirish(yol.slice(3)); return; }
   boshSahifa();
 }
 
